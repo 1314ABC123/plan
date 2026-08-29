@@ -1433,6 +1433,7 @@
     function keyOf(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
     function isToday(d) { return keyOf(d) === keyOf(new Date()); }
     function nowHM() { var n = new Date(); return pad(n.getHours()) + ":" + pad(n.getMinutes()); }
+    function nowHMS() { var n = new Date(); return pad(n.getHours()) + ":" + pad(n.getMinutes()) + ":" + pad(n.getSeconds()); }
     function newId() { return Date.now() + "-" + Math.random().toString(36).slice(2, 7); }
     function findTask(id) {
       for (var i = 0; i < tasks.length; i++) { if (tasks[i].id === id) return tasks[i]; }
@@ -2040,9 +2041,8 @@
       save();
       render();
       if (end && settings.remind) {
-        var hmNow = nowHM();
-        if (end <= hmNow) {
-          checkReminders(); /* 结束时间已过：立即提醒一次，不用等轮询 */
+        if (end + ":00" <= nowHMS()) {
+          checkReminders(); /* 结束时间已过：立即提醒一次 */
         } else {
           showToast("已添加 ✓ 到 " + end + " 时会提醒你");
         }
@@ -2125,31 +2125,37 @@
       flashTitle(title + " · " + body);
     }
 
-    /* 每 15 秒检查：提前提醒 + 到点提醒（都显示具体计划） */
+    /* 每 15 秒检查：提前提醒 + 到点提醒（都显示具体计划）。
+       时间比较精确到秒，到点立即触发。返回本次触发的提醒数量。 */
     function checkReminders() {
-      if (!settings.remind) return;
-      var hm = nowHM();
+      if (!settings.remind) return 0;
+      var hm = nowHMS();
       var k = keyOf(new Date());
       var adv = settings.advance || 0;
+      var count = 0;
 
       tasks.forEach(function (t) {
         if (t.done || !t.end) return;
         var label = timeLabel(t);
+        var endHMS = t.end + ":00";
 
         if (adv > 0) {
           var advHM = shiftHM(t.end, -adv);
           var advKey = k + "|" + advHM;
-          if (hm >= advHM && hm < t.end && notifiedAdvance[t.id] !== advKey) {
+          if (hm >= advHM + ":00" && hm < endHMS && notifiedAdvance[t.id] !== advKey) {
             notifiedAdvance[t.id] = advKey;
             browserNotify("⏰ 即将到点", "「" + t.text + "」（" + label + "）还剩 " + adv + " 分钟，准备一下");
+            count++;
           }
         }
         var endKey = k + "|" + t.end;
-        if (hm > t.end && notifiedEnd[t.id] !== endKey) {
+        if (hm > endHMS && notifiedEnd[t.id] !== endKey) {
           notifiedEnd[t.id] = endKey;
           browserNotify("⏰ 计划到点", "「" + t.text + "」（" + label + "）已到结束时间，还没完成");
+          count++;
         }
       });
+      return count;
     }
 
     function updateRemindHint() {
@@ -2193,7 +2199,8 @@
     });
 
     testNotifyBtn.addEventListener("click", function () {
-      checkReminders(); /* 先把已到点的任务立即提醒一遍 */
+      var n = checkReminders(); /* 立即检查已到点的计划 */
+      var withEnd = tasks.filter(function (t) { return t.end; }).length;
       var sample = "写周报（09:00–10:30）";
       var undone = tasks.filter(function (t) { return !t.done; });
       if (undone.length) {
@@ -2201,12 +2208,12 @@
         sample = "「" + t.text + "」（" + timeLabel(t) + "）";
       }
       var title = "WZW-计划安排 · 测试";
-      var body = sample + " —— 这是一条测试提醒 ✔";
+      var body = sample + " —— 测试弹窗 ✔";
       var notifSent = false;
       if (typeof Notification !== "undefined" && Notification.permission === "granted") {
         try { new Notification(title, { body: body }); notifSent = true; } catch (e) { /* 忽略 */ }
       }
-      showToast(title + "：" + body + (notifSent ? "" : "（用「启动计划安排.bat」打开才能收到系统弹窗）"));
+      showToast("已检查：今天 " + withEnd + " 条设了结束时间，本次触发 " + n + " 条提醒" + (notifSent ? "（含测试弹窗）" : ""));
       flashTitle(title + " · " + body);
     });
 
@@ -2309,6 +2316,24 @@
         checkReminders();
       }
     });
+
+    /* 环境检测：打开页面时明确提示当前模式，避免"没弹窗"的困惑 */
+    (function checkEnv() {
+      var proto = location.protocol;
+      if (proto === "file:") {
+        showToast("⚠️ 本地文件模式：系统弹窗被浏览器禁用，请用网址 https://1314abc123.github.io/plan/ 访问");
+      } else {
+        var needAuth = typeof Notification !== "undefined" && Notification.permission === "default";
+        var notSupported = typeof Notification === "undefined";
+        if (needAuth) {
+          showToast("🔔 打开「电脑提醒」开关时，请点击浏览器的【允许】授权通知");
+        } else if (notSupported) {
+          showToast("⚠️ 当前浏览器不支持系统通知");
+        } else if (settings.remind && Notification.permission === "granted") {
+          showToast("🔔 系统弹窗已就绪：到结束时间会自动弹出");
+        }
+      }
+    })();
   })();
 </script>
 </body>
