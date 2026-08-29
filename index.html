@@ -1413,8 +1413,9 @@
     var current = new Date();
     var tasks = [];
     var settings = loadSettings();
-    var notifiedAdvance = {}; /* 提前提醒：任务 id -> 日期key */
-    var notifiedEnd = {};     /* 到点提醒：任务 id -> 日期key */
+    var notifiedAdvance = {}; /* 提前提醒：任务 id -> 日期key（每天一次即可） */
+    var notifiedEnd = {};     /* 到点提醒：任务 id -> 上次提醒时间戳（到点后每 10 分钟重复，直到完成） */
+    var REPEAT_MS = 10 * 60 * 1000; /* 到点后重复提醒间隔：10 分钟 */
     var pendingMoveId = null;
     var editingId = null;
     var hideDone = false;
@@ -2148,9 +2149,11 @@
             count++;
           }
         }
-        var endKey = k + "|" + t.end;
-        if (hm > endHMS && notifiedEnd[t.id] !== endKey) {
-          notifiedEnd[t.id] = endKey;
+        /* 到点提醒：每 10 分钟重复一次，直到任务完成 */
+        var nowTs = Date.now();
+        var lastN = notifiedEnd[t.id];
+        if (hm > endHMS && (!lastN || nowTs - lastN > REPEAT_MS)) {
+          notifiedEnd[t.id] = nowTs;
           browserNotify("⏰ 计划到点", "「" + t.text + "」（" + label + "）已到结束时间，还没完成");
           count++;
         }
