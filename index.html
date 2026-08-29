@@ -1354,7 +1354,7 @@
     var SETTINGS_KEY = "daily-pass:settings";
     var WEEK = ["日", "一", "二", "三", "四", "五", "六"];
     var BASE_TITLE = "WZW-计划安排";
-    var VERSION = "1.5";
+    var VERSION = "1.6";
 
     var listEl = document.getElementById("taskList");
     var emptyEl = document.getElementById("emptyHint");
@@ -2047,6 +2047,10 @@
         } else {
           showToast("已添加 ✓ 到 " + end + " 时会提醒你");
         }
+      } else if (end) {
+        showToast("已添加 ✓ 但【电脑提醒】没打开，到点不会提醒");
+      } else {
+        showToast("已添加 ✓（没填结束时间，不会提醒）");
       }
       inputEl.focus();
     }
