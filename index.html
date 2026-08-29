@@ -56,7 +56,7 @@
     width: 100%;
   }
 
-  /* 巨型日期水印 —— 填补空旷背景，票据归档感 */
+  /* 巨型日期水印 */
   .bg-date {
     position: fixed;
     left: 50%;
@@ -104,7 +104,6 @@
     padding: 40px 52px 36px;
     border-bottom: 2px dashed var(--head-mute);
   }
-  /* 打孔半圆 */
   .pass__head::before,
   .pass__head::after {
     content: "";
@@ -130,7 +129,6 @@
     margin-bottom: 20px;
   }
 
-  /* 视图切换 */
   .pass__viewswitch {
     display: inline-flex;
     gap: 4px;
@@ -141,9 +139,10 @@
     background: transparent;
     color: var(--head-mute);
     font-family: var(--font-body);
-    font-size: 11px;
+    font-size: 15px;
+    font-weight: 600;
     letter-spacing: .08em;
-    padding: 5px 13px;
+    padding: 6px 16px;
     border-radius: 999px;
     cursor: pointer;
     transition: all .18s ease;
@@ -245,6 +244,68 @@
   /* ---- 票身（纸色） ---- */
   .pass__body { padding: 30px 52px 12px; }
 
+  /* 工具条：搜索 + 隐藏已完成 */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 6px 12px;
+  }
+  .toolbar__search {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .toolbar__search input {
+    width: 100%;
+    appearance: none;
+    border: 1.5px solid var(--paper-deep);
+    background: transparent;
+    border-radius: 999px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--ink);
+    padding: 8px 34px 8px 16px;
+    outline: none;
+    transition: border-color .2s ease;
+  }
+  .toolbar__search input:focus { border-color: var(--head); }
+  .toolbar__search input::placeholder { color: #a2a7a5; }
+  .toolbar__search button {
+    position: absolute;
+    right: 6px;
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 13px;
+    cursor: pointer;
+    padding: 6px;
+  }
+  .toolbar__search button:hover { color: var(--stamp); }
+  .hide-done {
+    flex: none;
+    appearance: none;
+    border: 1.5px solid var(--paper-deep);
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .18s ease;
+    white-space: nowrap;
+  }
+  .hide-done:hover { border-color: var(--ink-soft); color: var(--ink); }
+  .hide-done.is-active {
+    border-color: var(--head);
+    color: var(--head);
+    background: rgba(30, 44, 41, .06);
+  }
+
   .tasks {
     list-style: none;
     margin: 0;
@@ -265,10 +326,23 @@
   .task:hover { background: rgba(30, 44, 41, .045); }
   .task:last-child { border-bottom: none; }
   .task.is-now { background: rgba(58, 110, 165, .07); }
+  .task--result { cursor: pointer; }
 
   @keyframes task-in {
     from { opacity: 0; transform: translateY(6px); }
     to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 搜索结果日期徽标 */
+  .task__date {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--head-ink);
+    background: var(--head);
+    padding: 3px 9px;
+    border-radius: 6px;
+    white-space: nowrap;
   }
 
   /* 未完成圆点 */
@@ -333,7 +407,9 @@
     word-break: break-word;
     padding-right: 4px;
     transition: color .25s ease;
+    cursor: pointer;
   }
+  .task__text:hover { text-decoration: underline dotted rgba(34, 38, 43, .4); }
   /* 划线动画 */
   .task__text::after {
     content: "";
@@ -347,7 +423,7 @@
     transition: width .28s ease;
   }
 
-  /* 完成印章 —— 盖在文字尾端 */
+  /* 完成印章 */
   .task__stamp {
     position: absolute;
     right: -6px;
@@ -531,6 +607,7 @@
     padding: 13px 16px;
     border: 1.5px dashed var(--paper-deep);
     border-radius: 10px;
+    flex-wrap: wrap;
   }
   .remind {
     display: inline-flex;
@@ -580,6 +657,27 @@
     letter-spacing: .04em;
     color: var(--ink-soft);
   }
+  .remind__advance {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-left: auto;
+  }
+  .remind__advance select {
+    appearance: none;
+    border: 1px solid var(--paper-deep);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    outline: none;
+  }
   .remind__test {
     appearance: none;
     border: 1px solid var(--paper-deep);
@@ -590,7 +688,6 @@
     padding: 6px 12px;
     border-radius: 999px;
     cursor: pointer;
-    margin-left: auto;
     transition: all .18s ease;
   }
   .remind__test:hover {
@@ -690,6 +787,10 @@
     border-color: var(--stamp);
     box-shadow: 0 0 0 1.5px var(--stamp);
   }
+  .cal__cell.is-drop {
+    border-color: var(--stamp);
+    background: rgba(184, 67, 47, .08);
+  }
   .cal__cell.is-empty {
     cursor: default;
     border: none;
@@ -769,8 +870,10 @@
     padding: 10px 4px;
     border-bottom: 1px solid var(--paper-deep);
     font-size: 14px;
+    cursor: grab;
   }
   .cal__detail-item:last-child { border-bottom: none; }
+  .cal__detail-item.is-dragging { opacity: .45; }
   .cal__detail-check {
     flex: none;
     width: 20px;
@@ -917,7 +1020,7 @@
     .pass__head::after  { right: -10px; }
 
     .pass__kicker { font-size: 10.5px; letter-spacing: .18em; margin-bottom: 14px; }
-    .pass__viewswitch button { font-size: 10.5px; padding: 4px 10px; }
+    .pass__viewswitch button { font-size: 13px; padding: 5px 12px; }
     .pass__date { font-size: 36px; margin-bottom: 16px; }
     .pass__date small { font-size: 12.5px; margin-top: 8px; }
 
@@ -929,6 +1032,10 @@
     .pass__nav button { font-size: 11.5px; padding: 7px 10px; }
 
     .pass__body { padding: 18px 16px 8px; }
+
+    .toolbar { gap: 8px; margin: 0 2px 10px; }
+    .toolbar__search input { font-size: 13px; padding: 7px 30px 7px 13px; }
+    .hide-done { font-size: 11.5px; padding: 7px 10px; }
 
     .task { gap: 9px; padding: 13px 2px; }
     .task__check { width: 22px; height: 22px; }
@@ -946,9 +1053,10 @@
     .add__time input[type="time"] { width: 100%; font-size: 13.5px; }
     .add__btn { flex: 1; font-size: 13.5px; padding: 10px 0; }
 
-    .pass__remind { margin: 4px 2px 14px; padding: 11px 12px; gap: 10px; flex-wrap: wrap; }
+    .pass__remind { margin: 4px 2px 14px; padding: 11px 12px; gap: 10px; }
     .remind__hint { font-size: 10px; width: 100%; padding-left: 52px; }
-    .remind__test { margin-left: 0; }
+    .remind__advance { margin-left: 0; }
+    .remind__test { margin-left: auto; }
 
     .pass__data { margin: -6px 2px 14px; }
 
@@ -1010,7 +1118,50 @@
   .modal__no { background: var(--paper-deep); color: var(--ink); }
   .modal__no:hover { background: #d6d3c4; }
 
-  /* 提醒横幅 */
+  /* 编辑弹窗表单 */
+  .edit__form { text-align: left; margin-bottom: 20px; }
+  .edit__form input[type="text"] {
+    width: 100%;
+    appearance: none;
+    border: none;
+    border-bottom: 2px solid var(--paper-deep);
+    background: transparent;
+    font-family: var(--font-body);
+    font-size: 16px;
+    color: var(--ink);
+    padding: 8px 2px;
+    outline: none;
+    margin-bottom: 14px;
+  }
+  .edit__form input[type="text"]:focus { border-color: var(--head); }
+  .edit__times {
+    display: flex;
+    gap: 16px;
+  }
+  .edit__times label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: .1em;
+    color: var(--ink-soft);
+  }
+  .edit__times input[type="time"] {
+    appearance: none;
+    border: none;
+    border-bottom: 2px solid var(--paper-deep);
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    color: var(--ink);
+    padding: 6px 2px;
+    outline: none;
+    cursor: pointer;
+  }
+  .edit__times input[type="time"]:focus { border-color: var(--head); }
+
+  /* 提醒横幅（支持操作按钮） */
   .toast {
     position: fixed;
     top: 22px;
@@ -1027,9 +1178,27 @@
     max-width: min(560px, 90vw);
     text-align: center;
     transition: transform .35s ease;
-    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    pointer-events: auto;
   }
   .toast.is-show { transform: translate(-50%, 0); }
+  .toast__action {
+    appearance: none;
+    border: 1.5px solid rgba(255, 255, 255, .75);
+    background: transparent;
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .15s ease;
+    flex: none;
+  }
+  .toast__action:hover { background: rgba(255, 255, 255, .2); }
 </style>
 </head>
 <body>
@@ -1064,8 +1233,17 @@
     <section class="pass__body">
       <!-- 日视图 -->
       <div id="dayView">
+        <div class="toolbar">
+          <div class="toolbar__search">
+            <input id="searchInput" type="text" placeholder="搜索所有计划…" autocomplete="off" aria-label="搜索计划" />
+            <button id="searchClear" type="button" hidden aria-label="清除搜索">✕</button>
+          </div>
+          <button class="hide-done" id="hideDoneBtn" type="button">☐ 隐藏已完成</button>
+        </div>
+
         <ul class="tasks" id="taskList"></ul>
         <p class="empty" id="emptyHint" hidden></p>
+
         <form class="add" id="addForm">
           <input id="newTask" type="text" placeholder="写下这一天要完成的事…" autocomplete="off" aria-label="新计划" />
           <label class="add__time">
@@ -1079,17 +1257,26 @@
           <button class="add__btn" type="submit">添加</button>
         </form>
 
-        <div class="pass__remind">
+        <div class="pass__remind" id="remindBox">
           <label class="remind">
             <input type="checkbox" id="remindToggle" />
             <span class="remind__track" aria-hidden="true"></span>
             <span class="remind__text">电脑提醒</span>
           </label>
           <span class="remind__hint" id="remindHint">未完成时通知我</span>
+          <label class="remind__advance">
+            提前
+            <select id="advanceSelect" aria-label="提前提醒时间">
+              <option value="0">不提前</option>
+              <option value="5">5 分钟</option>
+              <option value="10">10 分钟</option>
+              <option value="15">15 分钟</option>
+            </select>
+          </label>
           <button class="remind__test" id="testNotify" type="button">测试提醒</button>
         </div>
 
-        <div class="pass__data">
+        <div class="pass__data" id="dataBox">
           <button id="exportBtn" type="button">导出数据</button>
           <button id="importBtn" type="button">导入数据</button>
           <input type="file" id="importFile" accept=".json" hidden />
@@ -1116,7 +1303,7 @@
               <button class="cal__detail-edit" id="calDetailEdit" type="button">去编辑这一天 ›</button>
             </div>
           </div>
-          <p class="cal__hint">点击日期查看当天计划 · 点任务圆点可直接标记完成</p>
+          <p class="cal__hint">点击日期查看当天计划 · 点任务圆点标记完成 · 拖动任务可移到其他日期</p>
         </div>
       </div>
     </section>
@@ -1134,6 +1321,24 @@
       <div class="modal__btns">
         <button class="modal__yes" id="moveYes" type="button">移到明天</button>
         <button class="modal__no" id="moveNo" type="button">留在今天</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 编辑计划弹窗 -->
+  <div class="modal-mask" id="editModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-label="编辑计划">
+      <p class="modal__text">编辑计划</p>
+      <div class="edit__form">
+        <input id="editText" type="text" placeholder="计划内容" autocomplete="off" />
+        <div class="edit__times">
+          <label><span>开始</span><input id="editStart" type="time" /></label>
+          <label><span>结束</span><input id="editEnd" type="time" /></label>
+        </div>
+      </div>
+      <div class="modal__btns">
+        <button class="modal__yes" id="editSave" type="button">保存</button>
+        <button class="modal__no" id="editCancel" type="button">取消</button>
       </div>
     </div>
   </div>
@@ -1168,6 +1373,7 @@
     var bgDateEl = document.getElementById("bgDate");
     var remindToggle = document.getElementById("remindToggle");
     var remindHint = document.getElementById("remindHint");
+    var advanceSelect = document.getElementById("advanceSelect");
     var testNotifyBtn = document.getElementById("testNotify");
     var moveModal = document.getElementById("moveModal");
     var moveTaskText = document.getElementById("moveTaskText");
@@ -1177,6 +1383,15 @@
     var exportBtn = document.getElementById("exportBtn");
     var importBtn = document.getElementById("importBtn");
     var importFile = document.getElementById("importFile");
+    var searchInput = document.getElementById("searchInput");
+    var searchClear = document.getElementById("searchClear");
+    var hideDoneBtn = document.getElementById("hideDoneBtn");
+    var editModal = document.getElementById("editModal");
+    var editText = document.getElementById("editText");
+    var editStart = document.getElementById("editStart");
+    var editEnd = document.getElementById("editEnd");
+    var editSave = document.getElementById("editSave");
+    var editCancel = document.getElementById("editCancel");
     /* 视图 */
     var viewMonthBtn = document.getElementById("viewMonth");
     var viewDayBtn = document.getElementById("viewDay");
@@ -1192,19 +1407,26 @@
     var calDetailList = document.getElementById("calDetailList");
     var calDetailEmpty = document.getElementById("calDetailEmpty");
     var calDetailEdit = document.getElementById("calDetailEdit");
+    var remindBox = document.getElementById("remindBox");
+    var dataBox = document.getElementById("dataBox");
 
     var current = new Date();
     var tasks = [];
     var settings = loadSettings();
-    var notifiedEnd = {};   /* 任务 id -> 日期key：结束提醒每天一次 */
+    var notifiedAdvance = {}; /* 提前提醒：任务 id -> 日期key */
+    var notifiedEnd = {};     /* 到点提醒：任务 id -> 日期key */
     var pendingMoveId = null;
+    var editingId = null;
+    var hideDone = false;
+    var searchQuery = "";
+    var undoStack = [];       /* 撤销删除 */
+    var dragInfo = null;      /* 月视图拖拽 */
     var compact = window.innerWidth <= 520;
     var toastTimer = null;
-    var audioCtx = null;
-    var remindTimers = {}; /* 精确到点提醒的定时器 */
-    var view = "day";      /* "day" | "month" */
+    var remindTimers = {};
+    var view = "day";
     var calYear = current.getFullYear();
-    var calMonth = current.getMonth(); /* 0-11 */
+    var calMonth = current.getMonth();
     var selectedKey = keyOf(current);
 
     function pad(n) { return String(n).padStart(2, "0"); }
@@ -1216,12 +1438,19 @@
       for (var i = 0; i < tasks.length; i++) { if (tasks[i].id === id) return tasks[i]; }
       return null;
     }
+    /* "HH:MM" 加减分钟，返回 "HH:MM" */
+    function shiftHM(hms, mins) {
+      var p = String(hms).split(":");
+      var total = (+p[0]) * 60 + (+p[1]) + mins;
+      total = (total + 1440) % 1440;
+      return pad(Math.floor(total / 60)) + ":" + pad(total % 60);
+    }
 
     function loadSettings() {
       try {
         var s = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
-        return { remind: !!s.remind };
-      } catch (e) { return { remind: false }; }
+        return { remind: !!s.remind, advance: parseInt(s.advance, 10) || 0 };
+      } catch (e) { return { remind: false, advance: 0 }; }
     }
     function saveSettings() {
       try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) { /* 忽略 */ }
@@ -1231,10 +1460,11 @@
       try { return JSON.parse(localStorage.getItem(STORE + key)) || []; }
       catch (e) { return []; }
     }
-    function loadKey(d) { return loadKeyStr(keyOf(d)); }
-    function saveKey(d, list) {
-      try { localStorage.setItem(STORE + keyOf(d), JSON.stringify(list)); } catch (e) { /* 忽略 */ }
+    function saveKeyStr(key, list) {
+      try { localStorage.setItem(STORE + key, JSON.stringify(list)); } catch (e) { /* 忽略 */ }
     }
+    function loadKey(d) { return loadKeyStr(keyOf(d)); }
+    function saveKey(d, list) { saveKeyStr(keyOf(d), list); }
     function load() { return loadKey(current); }
     function save() { saveKey(current, tasks); }
 
@@ -1257,7 +1487,7 @@
       var el = listEl.querySelector('[data-id="' + id + '"] .task__stamp');
       if (!el) return;
       el.style.animation = "none";
-      void el.offsetWidth; /* 重启动画 */
+      void el.offsetWidth;
       el.style.animation = "";
     }
 
@@ -1278,7 +1508,6 @@
     viewMonthBtn.addEventListener("click", function () { view = "month"; showView(); });
     viewDayBtn.addEventListener("click", function () { view = "day"; showView(); });
 
-    /* 票据头部：日视图显示日期，月视图显示月份 */
     function renderHeader() {
       if (view === "month") {
         dateTitleEl.innerHTML = calYear + "年" + (calMonth + 1) + "月";
@@ -1346,11 +1575,20 @@
         }
 
         cell.addEventListener("click", function () { selectDay(this.dataset.key); });
+        /* 拖拽投放目标 */
+        cell.addEventListener("dragover", function (e) {
+          if (dragInfo) { e.preventDefault(); this.classList.add("is-drop"); }
+        });
+        cell.addEventListener("dragleave", function () { this.classList.remove("is-drop"); });
+        cell.addEventListener("drop", function (e) {
+          e.preventDefault();
+          this.classList.remove("is-drop");
+          handleDrop(this.dataset.key);
+        });
         calGrid.appendChild(cell);
       }
     }
 
-    /* 点击日历日期：高亮该天 + 在旁边显示当天计划详情（不离开月视图） */
     function selectDay(key) {
       selectedKey = key;
       renderCalendar();
@@ -1374,6 +1612,8 @@
       list.forEach(function (t) {
         var li = document.createElement("li");
         li.className = "cal__detail-item" + (t.done ? " is-done" : "");
+        li.draggable = true;
+        li.title = "拖动到其他日期可移动计划";
 
         var check = document.createElement("button");
         check.className = "cal__detail-check";
@@ -1413,17 +1653,55 @@
         });
         li.appendChild(del);
 
+        li.addEventListener("dragstart", function (e) {
+          dragInfo = { fromKey: key, task: t };
+          try {
+            e.dataTransfer.setData("text/plain", key);
+            e.dataTransfer.effectAllowed = "move";
+          } catch (err) { /* 忽略 */ }
+          li.classList.add("is-dragging");
+        });
+        li.addEventListener("dragend", function () {
+          li.classList.remove("is-dragging");
+          dragInfo = null;
+        });
+
         ul.appendChild(li);
       });
 
       calDetailEmpty.hidden = list.length > 0;
     }
 
+    /* 拖拽任务到其他日期 */
+    function handleDrop(targetKey) {
+      if (!dragInfo || targetKey === dragInfo.fromKey) { dragInfo = null; return; }
+      var fromList = loadKeyStr(dragInfo.fromKey);
+      var idx = -1;
+      for (var i = 0; i < fromList.length; i++) {
+        if (fromList[i].id === dragInfo.task.id) { idx = i; break; }
+      }
+      if (idx >= 0) {
+        fromList.splice(idx, 1);
+        saveKeyStr(dragInfo.fromKey, fromList);
+        var toList = loadKeyStr(targetKey);
+        var nt = JSON.parse(JSON.stringify(dragInfo.task));
+        nt.id = newId();
+        toList.push(nt);
+        saveKeyStr(targetKey, toList);
+        showToast("已移到 " + targetKey.slice(5).replace("-", "/") + " ✓");
+        if (dragInfo.fromKey === keyOf(current) || targetKey === keyOf(current)) {
+          tasks = load();
+        }
+        renderCalendar();
+        renderDetail(selectedKey);
+      }
+      dragInfo = null;
+    }
+
     calDetailEdit.addEventListener("click", function () {
       goToDate(selectedKey);
     });
 
-    /* 从日历跳转到某天 */
     function goToDate(key) {
       var parts = key.split("-");
       current = new Date(+parts[0], +parts[1] - 1, +parts[2]);
@@ -1449,16 +1727,41 @@
 
     /* ---- 日视图渲染 ---- */
     function render() {
-      /* 有时间的任务按开始时间排前，无时间的保持添加顺序在后 */
       var sorted = tasks.slice().sort(function (a, b) {
         var sa = a.start || "99:99", sb = b.start || "99:99";
         if (sa === sb) return 0;
         return sa < sb ? -1 : 1;
       });
+      renderList(sorted);
+
+      var done = tasks.filter(function (t) { return t.done; }).length;
+      progressTextEl.textContent = done + " / " + tasks.length + " 已完成";
+      progressFillEl.style.width = tasks.length ? (done / tasks.length * 100) + "%" : "0%";
+      allDoneEl.classList.toggle("is-on", tasks.length > 0 && done === tasks.length);
+
+      renderHeader();
+      scheduleReminders();
+    }
+
+    function renderList(sorted) {
+      var searching = !!searchQuery;
       var hm = nowHM();
+      hideDoneBtn.textContent = hideDone ? "☑ 显示全部" : "☐ 隐藏已完成";
+      hideDoneBtn.classList.toggle("is-active", hideDone);
+      searchClear.hidden = !searching;
+      formEl.hidden = searching;
+      remindBox.hidden = searching;
+      dataBox.hidden = searching;
 
       listEl.innerHTML = "";
-      sorted.forEach(function (t) {
+      if (searching) {
+        renderSearchResults();
+        return;
+      }
+
+      var shown = hideDone ? sorted.filter(function (t) { return !t.done; }) : sorted;
+
+      shown.forEach(function (t) {
         var li = document.createElement("li");
         li.className = "task" + (t.done ? " is-done" : "") + (t.undone ? " is-undone" : "");
         var st = taskState(t, hm);
@@ -1484,6 +1787,7 @@
         var text = document.createElement("span");
         text.className = "task__text";
         text.textContent = t.text;
+        text.title = "点击编辑";
 
         var stamp = document.createElement("span");
         stamp.className = "task__stamp";
@@ -1510,6 +1814,7 @@
 
         check.addEventListener("click", function () { toggleDone(t.id); });
         btn.addEventListener("click", function () { toggleDone(t.id); });
+        text.addEventListener("click", function () { openEdit(t.id); });
         undoneBtn.addEventListener("click", function () { markUndone(t.id); });
         del.addEventListener("click", function () { remove(t.id); });
 
@@ -1523,58 +1828,142 @@
         listEl.appendChild(li);
       });
 
-      var done = tasks.filter(function (t) { return t.done; }).length;
-      progressTextEl.textContent = done + " / " + tasks.length + " 已完成";
-      progressFillEl.style.width = tasks.length ? (done / tasks.length * 100) + "%" : "0%";
-      allDoneEl.classList.toggle("is-on", tasks.length > 0 && done === tasks.length);
-
-      emptyEl.hidden = tasks.length > 0;
-      emptyEl.textContent = isToday(current)
-        ? "这张票还是空白的 —— 写下今天第一件要完成的事吧。"
-        : "这一天还没有计划，写下点什么，或者切回今天。";
-
-      renderHeader();
-      scheduleReminders(); /* 每次渲染后重新安排到点提醒 */
-    }
-
-    /* 每 15 秒轻量更新进行中/过期状态，不重建 DOM */
-    function updateStatuses() {
-      var hm = nowHM();
-      var nodes = listEl.querySelectorAll(".task");
-      for (var i = 0; i < nodes.length; i++) {
-        var li = nodes[i];
-        var t = findTask(li.dataset.id);
-        if (!t) continue;
-        li.classList.remove("is-now", "is-overdue");
-        var st = taskState(t, hm);
-        if (st) li.classList.add(st);
-        var tm = li.querySelector(".task__time");
-        if (tm) {
-          tm.title = st === "is-overdue" ? "已到时间，还没完成"
-                   : st === "is-now" ? "正在这个时间段内" : "计划时间";
-        }
+      emptyEl.hidden = shown.length > 0;
+      if (hideDone && tasks.length > 0 && shown.length === 0) {
+        emptyEl.textContent = "今天的计划都完成啦 🎉 点右上角可显示全部";
+      } else if (isToday(current)) {
+        emptyEl.textContent = "这张票还是空白的 —— 写下今天第一件要完成的事吧。";
+      } else {
+        emptyEl.textContent = "这一天还没有计划，写下点什么，或者切回今天。";
       }
     }
 
-    /* 精确到点调度：给每个未完成且设了结束时间的任务安排一个到点定时器。
-       浏览器对后台标签页的定时器会节流（最多延迟约 1 分钟），所以保留 15 秒轮询兜底。 */
-    function scheduleReminders() {
-      var now = new Date();
-      tasks.forEach(function (t) {
-        if (t.done || !t.end) return;
-        var parts = String(t.end).split(":");
-        if (parts.length !== 2) return;
-        var end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), +parts[0], +parts[1], 0, 0);
-        var ms = end.getTime() - now.getTime();
-        if (ms > 0 && ms < 24 * 3600 * 1000) {
-          if (remindTimers[t.id]) clearTimeout(remindTimers[t.id]);
-          remindTimers[t.id] = setTimeout(function () {
-            checkReminders();
-          }, ms + 300);
+    /* 全局搜索：跨所有日期 */
+    function renderSearchResults() {
+      var q = searchQuery;
+      var results = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k.indexOf(STORE) !== 0) continue;
+        var dateKey = k.slice(STORE.length);
+        var list = loadKeyStr(dateKey);
+        list.forEach(function (t) {
+          if (t.text.toLowerCase().indexOf(q) >= 0) {
+            results.push({ dateKey: dateKey, task: t });
+          }
+        });
+      }
+      results.sort(function (a, b) {
+        return a.dateKey < b.dateKey ? -1 : a.dateKey > b.dateKey ? 1 : 0;
+      });
+      listEl.innerHTML = "";
+      results.forEach(function (r) {
+        var li = document.createElement("li");
+        li.className = "task task--result" + (r.task.done ? " is-done" : "");
+        li.title = "点击查看这一天的计划";
+
+        var date = document.createElement("span");
+        date.className = "task__date";
+        date.textContent = r.dateKey.slice(5).replace("-", "/");
+        li.appendChild(date);
+
+        var tl = timeLabel(r.task);
+        if (tl) {
+          var tm = document.createElement("span");
+          tm.className = "task__time";
+          tm.textContent = tl;
+          li.appendChild(tm);
         }
+
+        var tx = document.createElement("span");
+        tx.className = "task__text";
+        tx.textContent = r.task.text;
+        li.appendChild(tx);
+
+        li.addEventListener("click", function () { goToDate(r.dateKey); });
+        listEl.appendChild(li);
+      });
+      emptyEl.hidden = results.length > 0;
+      emptyEl.textContent = "没有找到与「" + searchQuery + "」相关的计划";
+    }
+
+    searchInput.addEventListener("input", function () {
+      searchQuery = searchInput.value.trim().toLowerCase();
+      render();
+    });
+    searchClear.addEventListener("click", function () {
+      searchInput.value = "";
+      searchQuery = "";
+      render();
+      searchInput.focus();
+    });
+    hideDoneBtn.addEventListener("click", function () {
+      hideDone = !hideDone;
+      render();
+    });
+
+    /* ---- 编辑计划 ---- */
+    function openEdit(id) {
+      var t = findTask(id);
+      if (!t) return;
+      editingId = id;
+      editText.value = t.text;
+      editStart.value = t.start || "";
+      editEnd.value = t.end || "";
+      editModal.hidden = false;
+      editText.focus();
+    }
+    editSave.addEventListener("click", function () {
+      var t = findTask(editingId);
+      if (t) {
+        var text = editText.value.trim();
+        if (text) {
+          t.text = text;
+          t.start = editStart.value || null;
+          t.end = editEnd.value || null;
+          if (t.start && t.end && t.start > t.end) {
+            var tmp = t.start; t.start = t.end; t.end = tmp;
+          }
+          save();
+          render();
+          delete notifiedEnd[t.id];       /* 修改后重新允许提醒 */
+          delete notifiedAdvance[t.id];
+          showToast("已保存 ✓");
+        }
+      }
+      editModal.hidden = true;
+      editingId = null;
+    });
+    editCancel.addEventListener("click", function () { editModal.hidden = true; editingId = null; });
+    editModal.addEventListener("click", function (e) {
+      if (e.target === editModal) { editModal.hidden = true; editingId = null; }
+    });
+    editText.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") editSave.click();
+    });
+
+    /* ---- 删除（带撤销） ---- */
+    function remove(id) {
+      var t = findTask(id);
+      if (t) {
+        undoStack.push({ key: keyOf(current), task: t });
+        if (undoStack.length > 10) undoStack.shift();
+      }
+      tasks = tasks.filter(function (x) { return x.id !== id; });
+      save();
+      render();
+      showToastAction("已删除：" + (t ? t.text : ""), "撤销", function () {
+        var u = undoStack.pop();
+        if (!u) return;
+        var list = loadKeyStr(u.key);
+        list.push(u.task);
+        saveKeyStr(u.key, list);
+        if (u.key === keyOf(current)) { tasks = load(); render(); }
+        showToast("已恢复 ✓");
       });
     }
 
+    /* ---- 完成 / 未完成 ---- */
     function toggleDone(id) {
       tasks.forEach(function (t) {
         if (t.id === id) {
@@ -1586,11 +1975,10 @@
       render();
     }
 
-    /* 未完成：变红 + 询问是否移到明天 */
     function markUndone(id) {
       var t = findTask(id);
       if (!t) return;
-      if (t.undone) { /* 再点一次恢复原色 */
+      if (t.undone) {
         t.undone = false;
         save();
         render();
@@ -1635,17 +2023,12 @@
     moveYes.addEventListener("click", moveToTomorrow);
     moveNo.addEventListener("click", function () { hideModal(); });
     moveModal.addEventListener("click", function (e) {
-      if (e.target === moveModal) hideModal(); /* 点背景关闭 */
+      if (e.target === moveModal) hideModal();
     });
 
-    function remove(id) {
-      tasks = tasks.filter(function (t) { return t.id !== id; });
-      save();
-      render();
-    }
-
+    /* ---- 添加 ---- */
     function addTask(text, start, end) {
-      if (start && end && start > end) { var tmp = start; start = end; end = tmp; } /* 开始晚于结束则交换 */
+      if (start && end && start > end) { var tmp = start; start = end; end = tmp; }
       tasks.push({
         id: newId(),
         text: text,
@@ -1656,8 +2039,13 @@
       });
       save();
       render();
-      if (end) {
-        showToast("已添加 ✓ 到 " + end + " 时会提醒你");
+      if (end && settings.remind) {
+        var hmNow = nowHM();
+        if (end <= hmNow) {
+          checkReminders(); /* 结束时间已过：立即提醒一次，不用等轮询 */
+        } else {
+          showToast("已添加 ✓ 到 " + end + " 时会提醒你");
+        }
       }
       inputEl.focus();
     }
@@ -1688,13 +2076,32 @@
       tasks = load(); render();
     });
 
-    /* ============ 提醒（按具体计划的结束时间） ============ */
+    /* ============ 提醒 ============ */
 
     function showToast(msg) {
-      toastEl.textContent = msg;
+      showToastAction(msg, null, null);
+    }
+
+    function showToastAction(msg, actionLabel, actionFn) {
+      toastEl.innerHTML = "";
+      var span = document.createElement("span");
+      span.textContent = msg;
+      toastEl.appendChild(span);
+      if (actionLabel && actionFn) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "toast__action";
+        btn.textContent = actionLabel;
+        btn.addEventListener("click", function () {
+          toastEl.classList.remove("is-show");
+          clearTimeout(toastTimer);
+          actionFn();
+        });
+        toastEl.appendChild(btn);
+      }
       toastEl.classList.add("is-show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(function () { toastEl.classList.remove("is-show"); }, 5000);
+      toastTimer = setTimeout(function () { toastEl.classList.remove("is-show"); }, 6000);
     }
 
     function flashTitle(msg) {
@@ -1703,45 +2110,43 @@
       flashTitle._t = setTimeout(function () { document.title = BASE_TITLE; }, 6000);
     }
 
-    /* 浏览器内提醒：页面横幅 + 标题闪烁 + 提示音 */
-    function playBeep() {
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        var t = audioCtx.currentTime;
-        [0, 0.22].forEach(function (offset) {
-          var osc = audioCtx.createOscillator();
-          var gain = audioCtx.createGain();
-          osc.type = "sine";
-          osc.frequency.value = 880;
-          gain.gain.setValueAtTime(0.0001, t + offset);
-          gain.gain.exponentialRampToValueAtTime(0.25, t + offset + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0001, t + offset + 0.18);
-          osc.connect(gain).connect(audioCtx.destination);
-          osc.start(t + offset);
-          osc.stop(t + offset + 0.2);
-        });
-      } catch (e) { /* 忽略 */ }
-    }
-
+    /* 弹窗提醒（无声）：
+       1. 系统通知弹窗（https / localhost 下可用）——切到任何应用都能看到
+       2. 页面横幅 + 标题闪烁（看页面时可见） */
     function browserNotify(title, body) {
+      var sent = false;
+      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+        try {
+          new Notification(title, { body: body, tag: title + body, silent: true });
+          sent = true;
+        } catch (e) { /* 忽略，降级 */ }
+      }
       showToast(title + "：" + body);
       flashTitle(title + " · " + body);
-      playBeep();
     }
 
-    /* 每 15 秒检查：按每条计划的结束时间精确提醒 */
+    /* 每 15 秒检查：提前提醒 + 到点提醒（都显示具体计划） */
     function checkReminders() {
       if (!settings.remind) return;
       var hm = nowHM();
       var k = keyOf(new Date());
+      var adv = settings.advance || 0;
 
       tasks.forEach(function (t) {
-        if (t.done) return;
+        if (t.done || !t.end) return;
         var label = timeLabel(t);
-        /* 结束提醒：只要设置了结束时间，到点没完成就提醒（不依赖开始时间） */
-        if (t.end && hm > t.end && notifiedEnd[t.id] !== k) {
-          notifiedEnd[t.id] = k;
+
+        if (adv > 0) {
+          var advHM = shiftHM(t.end, -adv);
+          var advKey = k + "|" + advHM;
+          if (hm >= advHM && hm < t.end && notifiedAdvance[t.id] !== advKey) {
+            notifiedAdvance[t.id] = advKey;
+            browserNotify("⏰ 即将到点", "「" + t.text + "」（" + label + "）还剩 " + adv + " 分钟，准备一下");
+          }
+        }
+        var endKey = k + "|" + t.end;
+        if (hm > t.end && notifiedEnd[t.id] !== endKey) {
+          notifiedEnd[t.id] = endKey;
           browserNotify("⏰ 计划到点", "「" + t.text + "」（" + label + "）已到结束时间，还没完成");
         }
       });
@@ -1749,26 +2154,98 @@
 
     function updateRemindHint() {
       if (!settings.remind) { remindHint.textContent = "未开启"; return; }
-      remindHint.textContent = "已开启 · 到结束时间提醒（横幅 + 标题 + 提示音）";
+      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+        remindHint.textContent = "已开启 · 系统弹窗（切到任何应用都能看到）";
+        return;
+      }
+      if (location.protocol === "file:") {
+        remindHint.textContent = "已开启 · 页面横幅（要系统弹窗请双击「启动计划安排.bat」）";
+        return;
+      }
+      if (typeof Notification === "undefined") {
+        remindHint.textContent = "已开启 · 页面横幅提醒";
+        return;
+      }
+      if (Notification.permission === "denied") {
+        remindHint.textContent = "已开启 · 系统通知被拒绝，用页面横幅";
+        return;
+      }
+      remindHint.textContent = "已开启 · 等待系统通知授权";
     }
 
     remindToggle.addEventListener("change", function () {
       settings.remind = remindToggle.checked;
       saveSettings();
-      if (settings.remind) checkReminders(); /* 打开开关立即检查一次 */
+      if (settings.remind) {
+        if (typeof Notification !== "undefined" && Notification.permission === "default") {
+          try {
+            Notification.requestPermission().then(function () { updateRemindHint(); });
+          } catch (e) { /* 旧浏览器可能不返回 Promise */ }
+        }
+        checkReminders();
+      }
       updateRemindHint();
     });
 
-    /* 测试提醒：显示具体计划内容 */
+    advanceSelect.addEventListener("change", function () {
+      settings.advance = parseInt(advanceSelect.value, 10) || 0;
+      saveSettings();
+    });
+
     testNotifyBtn.addEventListener("click", function () {
+      checkReminders(); /* 先把已到点的任务立即提醒一遍 */
       var sample = "写周报（09:00–10:30）";
       var undone = tasks.filter(function (t) { return !t.done; });
       if (undone.length) {
         var t = undone[0];
         sample = "「" + t.text + "」（" + timeLabel(t) + "）";
       }
-      browserNotify("WZW-计划安排 · 测试", sample + " —— 这是一条测试提醒 ✔");
+      var title = "WZW-计划安排 · 测试";
+      var body = sample + " —— 这是一条测试提醒 ✔";
+      var notifSent = false;
+      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+        try { new Notification(title, { body: body }); notifSent = true; } catch (e) { /* 忽略 */ }
+      }
+      showToast(title + "：" + body + (notifSent ? "" : "（用「启动计划安排.bat」打开才能收到系统弹窗）"));
+      flashTitle(title + " · " + body);
     });
+
+    /* 精确到点调度 */
+    function scheduleReminders() {
+      var now = new Date();
+      tasks.forEach(function (t) {
+        if (t.done || !t.end) return;
+        var parts = String(t.end).split(":");
+        if (parts.length !== 2) return;
+        var end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), +parts[0], +parts[1], 0, 0);
+        var ms = end.getTime() - now.getTime();
+        if (ms > 0 && ms < 24 * 3600 * 1000) {
+          if (remindTimers[t.id]) clearTimeout(remindTimers[t.id]);
+          remindTimers[t.id] = setTimeout(function () {
+            checkReminders();
+          }, ms + 300);
+        }
+      });
+    }
+
+    /* 每 15 秒轻量更新状态 */
+    function updateStatuses() {
+      var hm = nowHM();
+      var nodes = listEl.querySelectorAll(".task:not(.task--result)");
+      for (var i = 0; i < nodes.length; i++) {
+        var li = nodes[i];
+        var t = findTask(li.dataset.id);
+        if (!t) continue;
+        li.classList.remove("is-now", "is-overdue");
+        var st = taskState(t, hm);
+        if (st) li.classList.add(st);
+        var tm = li.querySelector(".task__time");
+        if (tm) {
+          tm.title = st === "is-overdue" ? "已到时间，还没完成"
+                   : st === "is-now" ? "正在这个时间段内" : "计划时间";
+        }
+      }
+    }
 
     /* ============ 数据导出 / 导入 ============ */
 
@@ -1803,6 +2280,7 @@
           Object.keys(d).forEach(function (k) { localStorage.setItem(k, d[k]); });
           settings = loadSettings();
           remindToggle.checked = settings.remind;
+          advanceSelect.value = settings.advance;
           updateRemindHint();
           tasks = load();
           render();
@@ -1817,11 +2295,20 @@
 
     /* 初始化 */
     remindToggle.checked = settings.remind;
+    advanceSelect.value = settings.advance;
     updateRemindHint();
     tasks = load();
     render();
-    if (settings.remind) checkReminders(); /* 页面加载时若已开启提醒，立即检查 */
+    if (settings.remind) checkReminders();
     setInterval(function () { updateStatuses(); checkReminders(); }, 15000);
+
+    /* 切回页面时立即检查提醒与状态（后台标签页定时器会被浏览器节流） */
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) {
+        updateStatuses();
+        checkReminders();
+      }
+    });
   })();
 </script>
 </body>
