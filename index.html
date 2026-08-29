@@ -129,6 +129,17 @@
     margin-bottom: 20px;
   }
 
+  /* 实时时钟 */
+  .pass__clock {
+    font-size: 13px;
+    letter-spacing: .1em;
+    color: var(--head-ink);
+    background: var(--head-line);
+    padding: 4px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
   .pass__viewswitch {
     display: inline-flex;
     gap: 4px;
@@ -716,6 +727,36 @@
   }
   .pass__data button:hover { border-color: var(--ink-soft); color: var(--ink); }
 
+  /* 诊断行 */
+  .diag {
+    margin: -4px 6px 14px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.8;
+    color: var(--ink-soft);
+    border-top: 1px dashed var(--paper-deep);
+    padding-top: 10px;
+    word-break: break-all;
+  }
+
+  /* 心跳指示器：跳动 = 定时器活着（到点会自动检查弹窗） */
+  .beat {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #4a9e6e;
+    margin-right: 7px;
+    opacity: .35;
+    vertical-align: middle;
+    transition: opacity .25s ease, box-shadow .25s ease;
+  }
+  .beat.alive {
+    opacity: 1;
+    box-shadow: 0 0 8px rgba(74, 158, 110, .9);
+  }
+
   /* ============ 月视图（日历） ============ */
   .cal { padding: 6px 0 14px; }
 
@@ -1210,6 +1251,7 @@
     <header class="pass__head">
       <div class="pass__kicker">
         <span>DAILY PASS</span>
+        <span class="pass__clock" id="clock">--:--:--</span>
         <span class="pass__viewswitch">
           <button id="viewMonth" type="button">月视图</button>
           <button id="viewDay" type="button" class="is-active">日视图</button>
@@ -1281,6 +1323,10 @@
           <button id="importBtn" type="button">导入数据</button>
           <input type="file" id="importFile" accept=".json" hidden />
         </div>
+
+        <!-- 诊断行：常驻显示当前状态，便于排查 -->
+        <div class="diag" id="diagLine"></div>
+        <div class="diag" id="beatLine"><span class="beat" id="beatDot"></span><span id="beatTime">等待首次检查…</span></div>
       </div>
 
       <!-- 月视图（日历） -->
@@ -1354,7 +1400,7 @@
     var SETTINGS_KEY = "daily-pass:settings";
     var WEEK = ["日", "一", "二", "三", "四", "五", "六"];
     var BASE_TITLE = "WZW-计划安排";
-    var VERSION = "1.6";
+    var VERSION = "2.2";
 
     var listEl = document.getElementById("taskList");
     var emptyEl = document.getElementById("emptyHint");
@@ -1410,6 +1456,10 @@
     var calDetailEdit = document.getElementById("calDetailEdit");
     var remindBox = document.getElementById("remindBox");
     var dataBox = document.getElementById("dataBox");
+    var diagLine = document.getElementById("diagLine");
+    var clockEl = document.getElementById("clock");
+    var beatDot = document.getElementById("beatDot");
+    var beatTime = document.getElementById("beatTime");
 
     var current = new Date();
     var tasks = [];
@@ -1754,6 +1804,8 @@
       formEl.hidden = searching;
       remindBox.hidden = searching;
       dataBox.hidden = searching;
+      diagLine.hidden = searching;
+      updateDiag();
 
       listEl.innerHTML = "";
       if (searching) {
@@ -2194,7 +2246,10 @@
             Notification.requestPermission().then(function () { updateRemindHint(); });
           } catch (e) { /* 旧浏览器可能不返回 Promise */ }
         }
+        startKeepAlive(); /* 开提醒 → 启动保持活跃（防冻结） */
         checkReminders();
+      } else {
+        stopKeepAlive(); /* 关提醒 → 停止保持活跃音频 */
       }
       updateRemindHint();
     });
@@ -2239,6 +2294,18 @@
           }, ms + 300);
         }
       });
+    }
+
+    /* 常驻诊断：显示环境、权限、开关、任务状态，便于排查 */
+    function updateDiag() {
+      if (!diagLine) return;
+      var perm = typeof Notification !== "undefined" ? Notification.permission : "不支持";
+      var withEnd = tasks.filter(function (t) { return t.end; }).length;
+      var overdue = tasks.filter(function (t) { return t.end && !t.done && nowHMS() > t.end + ":00"; }).length;
+      var env = location.protocol === "https:" ? "网站" : location.protocol === "http:" ? "本地服务器" : "本地文件";
+      diagLine.textContent = "诊断 v" + VERSION + "：环境=" + env + " | 通知权限=" + perm +
+        " | 提醒开关=" + (settings.remind ? "开" : "关") +
+        " | 今日任务=" + tasks.length + " | 设了结束时间=" + withEnd + " | 已到点=" + overdue;
     }
 
     /* 每 15 秒轻量更新状态 */
@@ -2315,8 +2382,12 @@
     if (footEl) footEl.textContent += " · v" + VERSION;
     tasks = load();
     render();
-    if (settings.remind) checkReminders();
-    setInterval(function () { updateStatuses(); checkReminders(); }, 15000);
+    if (settings.remind) {
+      startKeepAlive(); /* 页面加载时提醒已开启 → 同步启动保持活跃 */
+      checkReminders();
+    }
+    updateBeat(); /* 首次心跳 */
+    setInterval(function () { updateStatuses(); checkReminders(); updateBeat(); }, 15000);
 
     /* 切回页面时立即检查提醒与状态（后台标签页定时器会被浏览器节流） */
     document.addEventListener("visibilitychange", function () {
@@ -2325,6 +2396,89 @@
         checkReminders();
       }
     });
+
+    /* 切回浏览器窗口时也立即检查（比 visibilitychange 更可靠） */
+    window.addEventListener("focus", function () {
+      updateStatuses();
+      checkReminders();
+    });
+
+    /* 点击页面任意处也立即检查——覆盖"必须重启开关"的痛点 */
+    document.addEventListener("pointerdown", function () {
+      if (!document.hidden) {
+        updateStatuses();
+        checkReminders();
+      }
+    });
+
+    /* 实时时钟：每秒刷新，证明页面时间在走（不会暂停） */
+    function tickClock() {
+      if (clockEl) {
+        var n = new Date();
+        clockEl.textContent = pad(n.getHours()) + ":" + pad(n.getMinutes()) + ":" + pad(n.getSeconds());
+      }
+    }
+    tickClock();
+    setInterval(tickClock, 1000);
+
+    /* 保持活跃：播放极微弱的高频持续音，让浏览器把本标签页标记为"播放中"，
+       播放中的标签页不会被节流/睡眠（即使窗口最小化）。
+       与「电脑提醒」开关绑定：开提醒 → 启动；关提醒 → 停止。
+       音频为本地合成，0 流量、消耗可忽略。 */
+    var keepAliveOn = false;
+    var keepAliveCtx = null;
+    var keepAliveOsc = null;
+    function startKeepAlive() {
+      if (keepAliveOn) return;
+      try {
+        var ctx = new (window.AudioContext || window.webkitAudioContext)();
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.frequency.value = 18000;   /* 高频，接近人耳上限，几乎听不到 */
+        gain.gain.value = 0.0002;      /* 极低音量 */
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        keepAliveCtx = ctx;
+        keepAliveOsc = osc;
+        keepAliveOn = true;
+        /* 浏览器音频策略：需用户先交互才能出声。若当前被挂起，等第一次点击页面时恢复 */
+        if (ctx.state === "suspended") {
+          var onDown = function () {
+            try { if (keepAliveCtx) keepAliveCtx.resume(); } catch (e) { /* 忽略 */ }
+            if (!keepAliveCtx || keepAliveCtx.state === "running") {
+              document.removeEventListener("pointerdown", onDown);
+            }
+          };
+          document.addEventListener("pointerdown", onDown);
+        }
+        updateBeat();
+      } catch (e) { /* 忽略 */ }
+    }
+    function stopKeepAlive() {
+      keepAliveOn = false;
+      try {
+        if (keepAliveOsc) { keepAliveOsc.stop(); keepAliveOsc.disconnect(); }
+        if (keepAliveCtx) { keepAliveCtx.close(); }
+      } catch (e) { /* 忽略 */ }
+      keepAliveCtx = null;
+      keepAliveOsc = null;
+      updateBeat();
+    }
+
+    /* 心跳指示器：与 15 秒检查同步跳动，跳动 = 定时器活着 */
+    function updateBeat() {
+      if (beatTime) {
+        var n = new Date();
+        var suffix = keepAliveOn ? " · 🔊 保持活跃" : "";
+        beatTime.textContent = "上次检查 " + pad(n.getHours()) + ":" + pad(n.getMinutes()) + ":" + pad(n.getSeconds()) + suffix;
+      }
+      if (beatDot) {
+        beatDot.classList.remove("alive");
+        void beatDot.offsetWidth; /* 重启动画 */
+        beatDot.classList.add("alive");
+      }
+    }
 
     /* 环境检测：打开页面时明确提示当前模式，避免"没弹窗"的困惑 */
     (function checkEnv() {
