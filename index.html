@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WZW-计划安排</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #22262b;
+    --ink-soft: #6a7178;
+    --paper: #f2f0e8;
+    --paper-deep: #e4e1d3;
+    --head: #1e2c29;
+    --head-line: #384a45;
+    --head-ink: #ece9db;
+    --head-mute: #93a29c;
+    --stamp: #b8432f;
+    --now: #3a6ea5;
+    --desk: #121917;
+    --desk-glow: #1e2b27;
+    --radius: 16px;
+    --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font-body);
+    color: var(--ink);
+    background:
+      radial-gradient(1400px 760px at 50% -12%, var(--desk-glow) 0%, transparent 72%),
+      radial-gradient(1000px 560px at 88% 114%, rgba(38, 56, 50, .85) 0%, transparent 62%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E"),
+      repeating-linear-gradient(0deg, rgba(236, 233, 219, .025) 0 1px, transparent 1px 48px),
+      repeating-linear-gradient(90deg, rgba(236, 233, 219, .025) 0 1px, transparent 1px 48px),
+      var(--desk);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 20px;
+    position: relative;
+  }
+
+  .stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  /* 巨型日期水印 —— 填补空旷背景，票据归档感 */
+  .bg-date {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(200px, 42vw, 760px);
+    line-height: 1;
+    color: rgba(236, 233, 219, .05);
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+    z-index: 0;
+  }
+
+  .pass { position: relative; z-index: 1; }
+
+  .desk-note {
+    margin: 26px 0 0;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: .34em;
+    text-transform: uppercase;
+    color: rgba(236, 233, 219, .16);
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ============ 票据卡片 ============ */
+  .pass {
+    width: min(860px, 100%);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--paper);
+    box-shadow: 0 40px 80px -20px rgba(0, 0, 0, .6), 0 8px 24px rgba(0, 0, 0, .38);
+  }
+
+  /* ---- 票头（深色） ---- */
+  .pass__head {
+    position: relative;
+    background: var(--head);
+    color: var(--head-ink);
+    padding: 40px 52px 36px;
+    border-bottom: 2px dashed var(--head-mute);
+  }
+  /* 打孔半圆 */
+  .pass__head::before,
+  .pass__head::after {
+    content: "";
+    position: absolute;
+    bottom: -13px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--desk);
+  }
+  .pass__head::before { left: -13px; }
+  .pass__head::after  { right: -13px; }
+
+  .pass__kicker {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: .24em;
+    text-transform: uppercase;
+    color: var(--head-mute);
+    margin-bottom: 20px;
+  }
+
+  .pass__date {
+    margin: 0 0 24px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 64px;
+    line-height: 1;
+    letter-spacing: .01em;
+  }
+  .pass__date small {
+    display: block;
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: .14em;
+    color: var(--head-mute);
+    margin-top: 10px;
+  }
+
+  .pass__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .pass__progress {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    color: var(--head-ink);
+  }
+  .pass__progress-bar {
+    width: 120px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--head-line);
+    overflow: hidden;
+  }
+  .pass__progress-fill {
+    height: 100%;
+    width: 0;
+    background: var(--stamp);
+    transition: width .4s ease;
+  }
+  .pass__all-done {
+    color: #e0b3a8;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    opacity: 0;
+    transition: opacity .3s ease;
+  }
+  .pass__all-done.is-on { opacity: 1; }
+
+  .pass__nav {
+    display: flex;
+    gap: 8px;
+  }
+  .pass__nav button {
+    appearance: none;
+    border: 1px solid var(--head-line);
+    background: transparent;
+    color: var(--head-ink);
+    font-family: var(--font-body);
+    font-size: 13px;
+    line-height: 1;
+    padding: 9px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .18s ease, border-color .18s ease;
+  }
+  .pass__nav button:hover { background: var(--head-line); }
+  .pass__nav button.is-current {
+    background: var(--head-ink);
+    color: var(--head);
+    border-color: var(--head-ink);
+    font-weight: 600;
+  }
+
+  /* ---- 票身（纸色） ---- */
+  .pass__body { padding: 30px 52px 12px; }
+
+  .tasks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .task {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 17px 6px;
+    border-bottom: 1px solid var(--paper-deep);
+    border-radius: 8px;
+    animation: task-in .28s ease both;
+    transition: background .15s ease;
+  }
+  .task:hover { background: rgba(30, 44, 41, .045); }
+  .task:last-child { border-bottom: none; }
+  .task.is-now { background: rgba(58, 110, 165, .07); }
+
+  @keyframes task-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 未完成圆点 */
+  .task__check {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--ink-soft);
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+    transition: background .2s ease, border-color .2s ease;
+    padding: 0;
+  }
+  .task__check:hover { border-color: var(--ink); }
+  .task__check::after {
+    content: "✓";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    opacity: 0;
+    transform: scale(.4);
+    transition: opacity .18s ease, transform .18s ease;
+  }
+
+  /* 时间徽标 */
+  .task__time {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    letter-spacing: .03em;
+    color: var(--ink-soft);
+    background: var(--paper-deep);
+    padding: 3px 9px;
+    border-radius: 6px;
+    white-space: nowrap;
+    transition: color .2s ease, background .2s ease;
+  }
+  .task.is-now .task__time {
+    color: #fff;
+    background: var(--now);
+    font-weight: 500;
+  }
+  .task.is-overdue .task__time {
+    color: var(--stamp);
+    background: rgba(184, 67, 47, .1);
+    font-weight: 500;
+  }
+
+  .task__text {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    font-size: 17.5px;
+    line-height: 1.5;
+    color: var(--ink);
+    word-break: break-word;
+    padding-right: 4px;
+    transition: color .25s ease;
+  }
+  /* 划线动画 */
+  .task__text::after {
+    content: "";
+    position: absolute;
+    left: -2px;
+    top: 52%;
+    height: 2px;
+    width: 0;
+    border-radius: 2px;
+    background: currentColor;
+    transition: width .28s ease;
+  }
+
+  /* 完成印章 —— 盖在文字尾端 */
+  .task__stamp {
+    position: absolute;
+    right: -6px;
+    top: 50%;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: .14em;
+    color: var(--stamp);
+    border: 2px solid var(--stamp);
+    border-radius: 3px;
+    padding: 3px 9px;
+    opacity: 0;
+    transform: translateY(-50%) rotate(-8deg) scale(1.5);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  @keyframes stamp-in {
+    0%   { opacity: 0; transform: translateY(-50%) rotate(-10deg) scale(1.7); }
+    55%  { opacity: 1; transform: translateY(-50%) rotate(-5deg) scale(.92); }
+    100% { opacity: .82; transform: translateY(-50%) rotate(-8deg) scale(1); }
+  }
+
+  .task.is-done .task__check {
+    background: var(--stamp);
+    border-color: var(--stamp);
+  }
+  .task.is-done .task__check::after { opacity: 1; transform: scale(1); }
+  .task.is-done .task__text {
+    color: var(--ink-soft);
+  }
+  .task.is-done .task__text::after { width: 100%; }
+  .task.is-done .task__stamp { animation: stamp-in .32s ease-out forwards; }
+
+  /* 未完成（红字）状态 */
+  .task.is-undone .task__text {
+    color: var(--stamp);
+    font-weight: 500;
+  }
+  .task.is-undone .task__undone {
+    background: rgba(184, 67, 47, .12);
+    border-color: var(--stamp);
+  }
+
+  .task__btn,
+  .task__undone {
+    flex: none;
+    appearance: none;
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .18s ease;
+  }
+  .task__btn {
+    border: 1.5px solid var(--ink-soft);
+    background: transparent;
+    color: var(--ink);
+  }
+  .task__btn:hover {
+    border-color: var(--stamp);
+    color: var(--stamp);
+  }
+  .task.is-done .task__btn {
+    border-color: var(--paper-deep);
+    color: var(--ink-soft);
+  }
+  .task.is-done .task__btn:hover {
+    border-color: var(--ink-soft);
+    color: var(--ink);
+  }
+  .task__undone {
+    border: 1.5px solid var(--stamp);
+    background: transparent;
+    color: var(--stamp);
+  }
+  .task__undone:hover { background: rgba(184, 67, 47, .08); }
+
+  .task__del {
+    flex: none;
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 17px;
+    line-height: 1;
+    padding: 8px 6px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity .18s ease, color .18s ease;
+  }
+  .task:hover .task__del { opacity: 1; }
+  .task__del:hover { color: var(--stamp); }
+
+  /* 空状态 */
+  .empty {
+    margin: 12px 0 22px;
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--ink-soft);
+    border: 1.5px dashed var(--paper-deep);
+    border-radius: 10px;
+    padding: 26px 22px;
+    text-align: center;
+  }
+
+  /* 输入区 */
+  .add {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 20px 6px 8px;
+    flex-wrap: wrap;
+  }
+  .add input[type="text"] {
+    flex: 1;
+    min-width: 180px;
+    appearance: none;
+    border: none;
+    border-bottom: 2px solid var(--paper-deep);
+    background: transparent;
+    font-family: var(--font-body);
+    font-size: 17px;
+    color: var(--ink);
+    padding: 10px 2px;
+    outline: none;
+    transition: border-color .2s ease;
+  }
+  .add input[type="text"]::placeholder { color: #a2a7a5; }
+  .add input[type="text"]:focus { border-color: var(--head); }
+
+  .add__time {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: .12em;
+    color: var(--ink-soft);
+  }
+  .add__time input[type="time"] {
+    appearance: none;
+    border: none;
+    border-bottom: 2px solid var(--paper-deep);
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: 14.5px;
+    color: var(--ink);
+    padding: 7px 2px;
+    outline: none;
+    transition: border-color .2s ease;
+    cursor: pointer;
+  }
+  .add__time input[type="time"]:focus { border-color: var(--head); }
+
+  .add__btn {
+    flex: none;
+    appearance: none;
+    border: none;
+    background: var(--head);
+    color: var(--head-ink);
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 600;
+    padding: 11px 30px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .18s ease, transform .1s ease;
+  }
+  .add__btn:hover { background: #2a3d39; }
+  .add__btn:active { transform: scale(.96); }
+
+  /* 提醒开关 */
+  .pass__remind {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 4px 6px 18px;
+    padding: 13px 16px;
+    border: 1.5px dashed var(--paper-deep);
+    border-radius: 10px;
+  }
+  .remind {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .remind input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .remind__track {
+    flex: none;
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--paper-deep);
+    position: relative;
+    transition: background .2s ease;
+  }
+  .remind__track::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+    transition: transform .2s ease;
+  }
+  .remind input:checked + .remind__track { background: var(--stamp); }
+  .remind input:checked + .remind__track::after { transform: translateX(18px); }
+  .remind input:focus-visible + .remind__track { outline: 2px solid var(--now); outline-offset: 2px; }
+  .remind__text {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .remind__hint {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .04em;
+    color: var(--ink-soft);
+  }
+  .remind__test {
+    appearance: none;
+    border: 1px solid var(--paper-deep);
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    margin-left: auto;
+    transition: all .18s ease;
+  }
+  .remind__test:hover {
+    border-color: var(--stamp);
+    color: var(--stamp);
+  }
+
+  /* 数据导出/导入 */
+  .pass__data {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: -6px 6px 18px;
+  }
+  .pass__data button {
+    appearance: none;
+    border: 1px solid var(--paper-deep);
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .18s ease;
+  }
+  .pass__data button:hover { border-color: var(--ink-soft); color: var(--ink); }
+
+  /* 页脚 */
+  .pass__foot {
+    padding: 18px 52px 26px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .12em;
+    color: var(--ink-soft);
+    text-align: center;
+  }
+
+  /* 键盘焦点 */
+  :focus-visible {
+    outline: 2px solid var(--now);
+    outline-offset: 2px;
+  }
+
+  /* 减少动效 */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  /* ============ 中等屏：平板 ============ */
+  @media (max-width: 760px) {
+    body { padding: 32px 14px; }
+    .pass__head { padding: 30px 34px 28px; }
+    .pass__body { padding: 24px 34px 10px; }
+    .pass__foot { padding: 14px 34px 20px; }
+    .pass__date { font-size: 48px; }
+    .pass__date small { font-size: 14px; }
+    .pass__progress-bar { width: 90px; }
+    .task { padding: 14px 4px; }
+    .task__text { font-size: 16px; }
+  }
+
+  /* ============ 小屏：手机 ============ */
+  @media (max-width: 520px) {
+    body { padding: 20px 10px; }
+    .pass { border-radius: 12px; }
+    .pass__head { padding: 22px 20px 20px; }
+    .pass__head::before,
+    .pass__head::after { width: 20px; height: 20px; bottom: -10px; }
+    .pass__head::before { left: -10px; }
+    .pass__head::after  { right: -10px; }
+
+    .pass__kicker { font-size: 10.5px; letter-spacing: .18em; margin-bottom: 14px; }
+    .pass__date { font-size: 36px; margin-bottom: 16px; }
+    .pass__date small { font-size: 12.5px; margin-top: 8px; }
+
+    .pass__meta { gap: 10px; }
+    .pass__progress { font-size: 12.5px; gap: 8px; }
+    .pass__progress-bar { width: 64px; height: 5px; }
+    .pass__all-done { font-size: 11px; }
+    .pass__nav { gap: 5px; }
+    .pass__nav button { font-size: 11.5px; padding: 7px 10px; }
+
+    .pass__body { padding: 18px 16px 8px; }
+
+    .task { gap: 9px; padding: 13px 2px; }
+    .task__check { width: 22px; height: 22px; }
+    .task__time { font-size: 11px; padding: 2px 7px; }
+    .task__text { font-size: 15px; }
+    .task__stamp { display: none; }
+    .task__del { opacity: 1; font-size: 15px; }
+    .task__btn, .task__undone { font-size: 11.5px; padding: 7px 10px; }
+
+    .empty { font-size: 13.5px; padding: 20px 14px; }
+
+    .add { gap: 8px; padding: 16px 2px 6px; }
+    .add input[type="text"] { flex-basis: 100%; min-width: 0; }
+    .add__time { flex: 1; }
+    .add__time input[type="time"] { width: 100%; font-size: 13.5px; }
+    .add__btn { flex: 1; font-size: 13.5px; padding: 10px 0; }
+
+    .pass__remind { margin: 4px 2px 14px; padding: 11px 12px; gap: 10px; flex-wrap: wrap; }
+    .remind__hint { font-size: 10px; width: 100%; padding-left: 52px; }
+    .remind__test { margin-left: 0; }
+
+    .pass__data { margin: -6px 2px 14px; }
+
+    .pass__foot { padding: 12px 16px 18px; font-size: 10px; }
+  }
+
+  /* ============ 弹窗与横幅 ============ */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 14, 13, .55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 40;
+    padding: 20px;
+  }
+  .modal-mask[hidden] { display: none; }
+  .modal {
+    width: min(420px, 100%);
+    background: var(--paper);
+    border-radius: 14px;
+    padding: 28px 26px 22px;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, .5);
+    text-align: center;
+    animation: modal-in .22s ease both;
+  }
+  @keyframes modal-in {
+    from { opacity: 0; transform: translateY(10px) scale(.97); }
+    to   { opacity: 1; transform: none; }
+  }
+  .modal__text {
+    font-size: 16px;
+    line-height: 1.8;
+    margin: 0 0 22px;
+    color: var(--ink);
+  }
+  .modal__text b { color: var(--stamp); font-weight: 600; }
+  .modal__btns { display: flex; gap: 12px; justify-content: center; }
+  .modal__btns button {
+    appearance: none;
+    border: none;
+    border-radius: 999px;
+    padding: 11px 26px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .18s ease;
+  }
+  .modal__yes { background: var(--stamp); color: #fff; }
+  .modal__yes:hover { background: #9c3826; }
+  .modal__no { background: var(--paper-deep); color: var(--ink); }
+  .modal__no:hover { background: #d6d3c4; }
+
+  /* 提醒横幅 */
+  .toast {
+    position: fixed;
+    top: 22px;
+    left: 50%;
+    transform: translate(-50%, -180%);
+    background: var(--stamp);
+    color: #fff;
+    padding: 13px 26px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .45);
+    z-index: 60;
+    max-width: min(560px, 90vw);
+    text-align: center;
+    transition: transform .35s ease;
+    pointer-events: none;
+  }
+  .toast.is-show { transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+
+  <div class="bg-date" id="bgDate" aria-hidden="true"></div>
+
+  <div class="stage">
+  <main class="pass">
+    <header class="pass__head">
+      <div class="pass__kicker">
+        <span>DAILY PASS</span>
+        <span id="ticketNo">NO. ——</span>
+      </div>
+      <h1 class="pass__date" id="dateTitle">—</h1>
+      <div class="pass__meta">
+        <div class="pass__progress">
+          <span id="progressText">0 / 0 已完成</span>
+          <span class="pass__progress-bar"><span class="pass__progress-fill" id="progressFill"></span></span>
+          <span class="pass__all-done" id="allDone">✦ 全票完成</span>
+        </div>
+        <nav class="pass__nav" aria-label="切换日期">
+          <button id="prevDay" aria-label="前一天">‹ 前一天</button>
+          <button id="todayBtn">今天</button>
+          <button id="nextDay" aria-label="后一天">后一天 ›</button>
+        </nav>
+      </div>
+    </header>
+
+    <section class="pass__body">
+      <ul class="tasks" id="taskList"></ul>
+      <p class="empty" id="emptyHint" hidden></p>
+      <form class="add" id="addForm">
+        <input id="newTask" type="text" placeholder="写下今天要完成的事…" autocomplete="off" aria-label="新计划" />
+        <label class="add__time">
+          <span>开始（选填）</span>
+          <input id="startTime" type="time" aria-label="开始时间" />
+        </label>
+        <label class="add__time">
+          <span>结束（到点提醒）</span>
+          <input id="endTime" type="time" aria-label="结束时间" />
+        </label>
+        <button class="add__btn" type="submit">添加</button>
+      </form>
+
+      <div class="pass__remind">
+        <label class="remind">
+          <input type="checkbox" id="remindToggle" />
+          <span class="remind__track" aria-hidden="true"></span>
+          <span class="remind__text">电脑提醒</span>
+        </label>
+        <span class="remind__hint" id="remindHint">未完成时通知我</span>
+        <button class="remind__test" id="testNotify" type="button">测试提醒</button>
+      </div>
+
+      <div class="pass__data">
+        <button id="exportBtn" type="button">导出数据</button>
+        <button id="importBtn" type="button">导入数据</button>
+        <input type="file" id="importFile" accept=".json" hidden />
+      </div>
+    </section>
+
+    <footer class="pass__foot">数据只保存在你自己的浏览器里 · 各人的计划互不影响</footer>
+  </main>
+
+  <p class="desk-note">ARCHIVE · 2026 · EVERY DAY ONE TICKET</p>
+  </div>
+
+  <!-- 移到明天的确认弹窗 -->
+  <div class="modal-mask" id="moveModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-label="移到明天的计划">
+      <p class="modal__text">「<b id="moveTaskText"></b>」还没完成，<br />要放到明天的计划中吗？</p>
+      <div class="modal__btns">
+        <button class="modal__yes" id="moveYes" type="button">移到明天</button>
+        <button class="modal__no" id="moveNo" type="button">留在今天</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 提醒横幅 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  (function () {
+    "use strict";
+
+    var STORE = "daily-pass:";
+    var SETTINGS_KEY = "daily-pass:settings";
+    var WEEK = ["日", "一", "二", "三", "四", "五", "六"];
+    var BASE_TITLE = "WZW-计划安排";
+
+    var listEl = document.getElementById("taskList");
+    var emptyEl = document.getElementById("emptyHint");
+    var formEl = document.getElementById("addForm");
+    var inputEl = document.getElementById("newTask");
+    var startEl = document.getElementById("startTime");
+    var endEl = document.getElementById("endTime");
+    var dateTitleEl = document.getElementById("dateTitle");
+    var ticketNoEl = document.getElementById("ticketNo");
+    var progressTextEl = document.getElementById("progressText");
+    var progressFillEl = document.getElementById("progressFill");
+    var allDoneEl = document.getElementById("allDone");
+    var prevBtn = document.getElementById("prevDay");
+    var nextBtn = document.getElementById("nextDay");
+    var todayBtn = document.getElementById("todayBtn");
+    var bgDateEl = document.getElementById("bgDate");
+    var remindToggle = document.getElementById("remindToggle");
+    var remindHint = document.getElementById("remindHint");
+    var testNotifyBtn = document.getElementById("testNotify");
+    var moveModal = document.getElementById("moveModal");
+    var moveTaskText = document.getElementById("moveTaskText");
+    var moveYes = document.getElementById("moveYes");
+    var moveNo = document.getElementById("moveNo");
+    var toastEl = document.getElementById("toast");
+    var exportBtn = document.getElementById("exportBtn");
+    var importBtn = document.getElementById("importBtn");
+    var importFile = document.getElementById("importFile");
+
+    var current = new Date();
+    var tasks = [];
+    var settings = loadSettings();
+    var notifiedEnd = {};   /* 任务 id -> 日期key：结束提醒每天一次 */
+    var pendingMoveId = null;
+    var compact = window.innerWidth <= 520;
+    var toastTimer = null;
+    var audioCtx = null;
+    var remindTimers = {}; /* 精确到点提醒的定时器 */
+
+    function pad(n) { return String(n).padStart(2, "0"); }
+    function keyOf(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+    function isToday(d) { return keyOf(d) === keyOf(new Date()); }
+    function nowHM() { var n = new Date(); return pad(n.getHours()) + ":" + pad(n.getMinutes()); }
+    function newId() { return Date.now() + "-" + Math.random().toString(36).slice(2, 7); }
+    function findTask(id) {
+      for (var i = 0; i < tasks.length; i++) { if (tasks[i].id === id) return tasks[i]; }
+      return null;
+    }
+
+    function loadSettings() {
+      try {
+        var s = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
+        return { remind: !!s.remind };
+      } catch (e) { return { remind: false }; }
+    }
+    function saveSettings() {
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) { /* 忽略 */ }
+    }
+
+    function loadKey(d) {
+      try { return JSON.parse(localStorage.getItem(STORE + keyOf(d))) || []; }
+      catch (e) { return []; }
+    }
+    function saveKey(d, list) {
+      try { localStorage.setItem(STORE + keyOf(d), JSON.stringify(list)); } catch (e) { /* 忽略 */ }
+    }
+    function load() { return loadKey(current); }
+    function save() { saveKey(current, tasks); }
+
+    function timeLabel(t) {
+      if (t.start && t.end) return t.start + "–" + t.end;
+      if (t.end) return "截至 " + t.end;
+      if (t.start) return t.start + " 起";
+      return "";
+    }
+
+    /* 返回 "" | "is-now" | "is-overdue" */
+    function taskState(t, hm) {
+      if (t.done || !t.end) return "";
+      if (hm > t.end) return "is-overdue";
+      if (t.start && hm >= t.start) return "is-now";
+      return "";
+    }
+
+    function stampIn(id) {
+      var el = listEl.querySelector('[data-id="' + id + '"] .task__stamp');
+      if (!el) return;
+      el.style.animation = "none";
+      void el.offsetWidth; /* 重启动画 */
+      el.style.animation = "";
+    }
+
+    function render() {
+      /* 有时间的任务按开始时间排前，无时间的保持添加顺序在后 */
+      var sorted = tasks.slice().sort(function (a, b) {
+        var sa = a.start || "99:99", sb = b.start || "99:99";
+        if (sa === sb) return 0;
+        return sa < sb ? -1 : 1;
+      });
+      var hm = nowHM();
+
+      listEl.innerHTML = "";
+      sorted.forEach(function (t) {
+        var li = document.createElement("li");
+        li.className = "task" + (t.done ? " is-done" : "") + (t.undone ? " is-undone" : "");
+        var st = taskState(t, hm);
+        if (st) li.className += " " + st;
+        li.dataset.id = t.id;
+
+        var check = document.createElement("button");
+        check.className = "task__check";
+        check.type = "button";
+        check.setAttribute("aria-label", t.done ? "标记为未完成" : "标记为已完成");
+        check.title = t.done ? "取消完成" : "标记完成";
+
+        var time = null;
+        var tl = timeLabel(t);
+        if (tl) {
+          time = document.createElement("span");
+          time.className = "task__time";
+          time.textContent = tl;
+          time.title = st === "is-overdue" ? "已到时间，还没完成"
+                     : st === "is-now" ? "正在这个时间段内" : "计划时间";
+        }
+
+        var text = document.createElement("span");
+        text.className = "task__text";
+        text.textContent = t.text;
+
+        var stamp = document.createElement("span");
+        stamp.className = "task__stamp";
+        stamp.setAttribute("aria-hidden", "true");
+        stamp.textContent = "已完成";
+
+        var btn = document.createElement("button");
+        btn.className = "task__btn";
+        btn.type = "button";
+        btn.textContent = t.done ? "撤销" : (compact ? "完成" : "已完成");
+        btn.title = t.done ? "撤销完成" : "标记为已完成";
+
+        var undoneBtn = document.createElement("button");
+        undoneBtn.className = "task__undone";
+        undoneBtn.type = "button";
+        undoneBtn.textContent = t.undone ? (compact ? "恢复" : "恢复原色") : (compact ? "未完" : "未完成");
+        undoneBtn.title = t.undone ? "取消未完成标记" : "标记为未完成";
+
+        var del = document.createElement("button");
+        del.className = "task__del";
+        del.type = "button";
+        del.textContent = "✕";
+        del.setAttribute("aria-label", "删除这条计划");
+
+        check.addEventListener("click", function () { toggleDone(t.id); });
+        btn.addEventListener("click", function () { toggleDone(t.id); });
+        undoneBtn.addEventListener("click", function () { markUndone(t.id); });
+        del.addEventListener("click", function () { remove(t.id); });
+
+        li.appendChild(check);
+        if (time) li.appendChild(time);
+        li.appendChild(text);
+        li.appendChild(stamp);
+        li.appendChild(btn);
+        li.appendChild(undoneBtn);
+        li.appendChild(del);
+        listEl.appendChild(li);
+      });
+
+      var done = tasks.filter(function (t) { return t.done; }).length;
+      progressTextEl.textContent = done + " / " + tasks.length + " 已完成";
+      progressFillEl.style.width = tasks.length ? (done / tasks.length * 100) + "%" : "0%";
+      allDoneEl.classList.toggle("is-on", tasks.length > 0 && done === tasks.length);
+
+      emptyEl.hidden = tasks.length > 0;
+      emptyEl.textContent = isToday(current)
+        ? "这张票还是空白的 —— 写下今天第一件要完成的事吧。"
+        : "这一天还没有计划，写下点什么，或者切回今天。";
+
+      dateTitleEl.innerHTML = (current.getMonth() + 1) + "月" + current.getDate() + "日" +
+        "<small>星期" + WEEK[current.getDay()] + "</small>";
+      ticketNoEl.textContent = "NO. " + keyOf(current);
+      bgDateEl.textContent = current.getDate();
+      todayBtn.classList.toggle("is-current", isToday(current));
+
+      scheduleReminders(); /* 每次渲染后重新安排到点提醒 */
+    }
+
+    /* 精确到点调度：给每个未完成且设了结束时间的任务安排一个到点定时器。
+       浏览器对后台标签页的定时器会节流（最多延迟约 1 分钟），所以保留 15 秒轮询兜底。 */
+    function scheduleReminders() {
+      var now = new Date();
+      tasks.forEach(function (t) {
+        if (t.done || !t.end) return;
+        var parts = String(t.end).split(":");
+        if (parts.length !== 2) return;
+        var end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), +parts[0], +parts[1], 0, 0);
+        var ms = end.getTime() - now.getTime();
+        if (ms > 0 && ms < 24 * 3600 * 1000) {
+          if (remindTimers[t.id]) clearTimeout(remindTimers[t.id]);
+          remindTimers[t.id] = setTimeout(function () {
+            checkReminders();
+          }, ms + 300);
+        }
+      });
+    }
+
+    /* 每 15 秒轻量更新进行中/过期状态，不重建 DOM */
+    function updateStatuses() {
+      var hm = nowHM();
+      var nodes = listEl.querySelectorAll(".task");
+      for (var i = 0; i < nodes.length; i++) {
+        var li = nodes[i];
+        var t = findTask(li.dataset.id);
+        if (!t) continue;
+        li.classList.remove("is-now", "is-overdue");
+        var st = taskState(t, hm);
+        if (st) li.classList.add(st);
+        var tm = li.querySelector(".task__time");
+        if (tm) {
+          tm.title = st === "is-overdue" ? "已到时间，还没完成"
+                   : st === "is-now" ? "正在这个时间段内" : "计划时间";
+        }
+      }
+    }
+
+    function toggleDone(id) {
+      tasks.forEach(function (t) {
+        if (t.id === id) {
+          t.done = !t.done;
+          if (t.done) { t.undone = false; stampIn(id); }
+        }
+      });
+      save();
+      render();
+    }
+
+    /* 未完成：变红 + 询问是否移到明天 */
+    function markUndone(id) {
+      var t = findTask(id);
+      if (!t) return;
+      if (t.undone) { /* 再点一次恢复原色 */
+        t.undone = false;
+        save();
+        render();
+        return;
+      }
+      t.undone = true;
+      save();
+      render();
+      askMove(t);
+    }
+
+    function askMove(t) {
+      pendingMoveId = t.id;
+      moveTaskText.textContent = t.text;
+      moveModal.hidden = false;
+    }
+    function hideModal() {
+      pendingMoveId = null;
+      moveModal.hidden = true;
+    }
+    function moveToTomorrow() {
+      var t = findTask(pendingMoveId);
+      if (t) {
+        var tomorrow = new Date(current.getFullYear(), current.getMonth(), current.getDate() + 1);
+        var list = loadKey(tomorrow);
+        list.push({
+          id: newId(),
+          text: t.text,
+          done: false,
+          undone: false,
+          start: t.start || null,
+          end: t.end || null
+        });
+        saveKey(tomorrow, list);
+        tasks = tasks.filter(function (x) { return x.id !== t.id; });
+        save();
+        showToast("已移到明天的计划 ✓");
+      }
+      hideModal();
+      render();
+    }
+    moveYes.addEventListener("click", moveToTomorrow);
+    moveNo.addEventListener("click", function () { hideModal(); });
+    moveModal.addEventListener("click", function (e) {
+      if (e.target === moveModal) hideModal(); /* 点背景关闭 */
+    });
+
+    function remove(id) {
+      tasks = tasks.filter(function (t) { return t.id !== id; });
+      save();
+      render();
+    }
+
+    function addTask(text, start, end) {
+      if (start && end && start > end) { var tmp = start; start = end; end = tmp; } /* 开始晚于结束则交换 */
+      tasks.push({
+        id: newId(),
+        text: text,
+        done: false,
+        undone: false,
+        start: start || null,
+        end: end || null
+      });
+      save();
+      render();
+      if (end) {
+        showToast("已添加 ✓ 到 " + end + " 时会提醒你");
+      }
+      inputEl.focus();
+    }
+
+    formEl.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var text = inputEl.value.trim();
+      if (!text) return;
+      addTask(text, startEl.value || null, endEl.value || null);
+      inputEl.value = "";
+      startEl.value = "";
+      endEl.value = "";
+    });
+
+    prevBtn.addEventListener("click", function () {
+      current = new Date(current.getFullYear(), current.getMonth(), current.getDate() - 1);
+      tasks = load(); render();
+    });
+    nextBtn.addEventListener("click", function () {
+      current = new Date(current.getFullYear(), current.getMonth(), current.getDate() + 1);
+      tasks = load(); render();
+    });
+    todayBtn.addEventListener("click", function () {
+      current = new Date();
+      tasks = load(); render();
+    });
+
+    /* ============ 提醒（按具体计划的时间） ============ */
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("is-show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toastEl.classList.remove("is-show"); }, 5000);
+    }
+
+    function flashTitle(msg) {
+      document.title = msg;
+      clearTimeout(flashTitle._t);
+      flashTitle._t = setTimeout(function () { document.title = BASE_TITLE; }, 6000);
+    }
+
+    /* 浏览器内提醒：页面横幅 + 标题闪烁 + 提示音 */
+    function playBeep() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        var t = audioCtx.currentTime;
+        [0, 0.22].forEach(function (offset) {
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = 880;
+          gain.gain.setValueAtTime(0.0001, t + offset);
+          gain.gain.exponentialRampToValueAtTime(0.25, t + offset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + offset + 0.18);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(t + offset);
+          osc.stop(t + offset + 0.2);
+        });
+      } catch (e) { /* 忽略 */ }
+    }
+
+    function browserNotify(title, body) {
+      showToast(title + "：" + body);
+      flashTitle(title + " · " + body);
+      playBeep();
+    }
+
+    /* 每 15 秒检查：按每条计划的时间精确提醒 */
+    function checkReminders() {
+      if (!settings.remind) return;
+      var hm = nowHM();
+      var k = keyOf(new Date());
+
+      tasks.forEach(function (t) {
+        if (t.done) return;
+        var label = timeLabel(t);
+        /* 结束提醒：只要设置了结束时间，到点没完成就提醒（不依赖开始时间） */
+        if (t.end && hm > t.end && notifiedEnd[t.id] !== k) {
+          notifiedEnd[t.id] = k;
+          browserNotify("⏰ 计划到点", "「" + t.text + "」（" + label + "）已到结束时间，还没完成");
+        }
+      });
+    }
+
+    function updateRemindHint() {
+      if (!settings.remind) { remindHint.textContent = "未开启"; return; }
+      remindHint.textContent = "已开启 · 到结束时间提醒（横幅 + 标题 + 提示音）";
+    }
+
+    remindToggle.addEventListener("change", function () {
+      settings.remind = remindToggle.checked;
+      saveSettings();
+      if (settings.remind) checkReminders(); /* 打开开关立即检查一次 */
+      updateRemindHint();
+    });
+
+    /* 测试提醒：显示具体计划内容 */
+    testNotifyBtn.addEventListener("click", function () {
+      var sample = "写周报（09:00–10:30）";
+      var undone = tasks.filter(function (t) { return !t.done; });
+      if (undone.length) {
+        var t = undone[0];
+        sample = "「" + t.text + "」（" + timeLabel(t) + "）";
+      }
+      browserNotify("WZW-计划安排 · 测试", sample + " —— 这是一条测试提醒 ✔");
+    });
+
+    /* ============ 数据导出 / 导入（用于迁移到 http://localhost） ============ */
+
+    exportBtn.addEventListener("click", function () {
+      var out = { version: 1, exportedAt: new Date().toISOString(), data: {} };
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i);
+        if (key.indexOf(STORE) === 0 || key === SETTINGS_KEY) {
+          out.data[key] = localStorage.getItem(key);
+        }
+      }
+      var blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "wzw-planner-backup-" + keyOf(new Date()) + ".json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(a.href);
+      showToast("数据已导出 ✓");
+    });
+
+    importBtn.addEventListener("click", function () { importFile.click(); });
+    importFile.addEventListener("change", function () {
+      var file = importFile.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var obj = JSON.parse(reader.result);
+          var d = obj.data || {};
+          Object.keys(d).forEach(function (k) { localStorage.setItem(k, d[k]); });
+          settings = loadSettings();
+          remindToggle.checked = settings.remind;
+          updateRemindHint();
+          tasks = load();
+          render();
+          showToast("导入成功 ✓");
+        } catch (e) {
+          showToast("导入失败：文件格式不正确");
+        }
+        importFile.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    /* 初始化 */
+    remindToggle.checked = settings.remind;
+    updateRemindHint();
+    tasks = load();
+    render();
+    if (settings.remind) checkReminders(); /* 页面加载时若已开启提醒，立即检查 */
+    setInterval(function () { updateStatuses(); checkReminders(); }, 15000);
+  })();
+</script>
+</body>
+</html>
