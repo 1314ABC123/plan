@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>WZW-计划安排</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%231e2c29'/%3E%3Cpath d='M18 34l10 10 20-22' stroke='%23b8432f' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -120,13 +121,42 @@
   .pass__kicker {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
     font-family: var(--font-mono);
     font-size: 13px;
     letter-spacing: .24em;
     text-transform: uppercase;
     color: var(--head-mute);
     margin-bottom: 20px;
+  }
+
+  /* 视图切换 */
+  .pass__viewswitch {
+    display: inline-flex;
+    gap: 4px;
+  }
+  .pass__viewswitch button {
+    appearance: none;
+    border: 1px solid var(--head-line);
+    background: transparent;
+    color: var(--head-mute);
+    font-family: var(--font-body);
+    font-size: 11px;
+    letter-spacing: .08em;
+    padding: 5px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .18s ease;
+  }
+  .pass__viewswitch button:hover {
+    color: var(--head-ink);
+    border-color: var(--head-mute);
+  }
+  .pass__viewswitch button.is-active {
+    background: var(--head-ink);
+    color: var(--head);
+    border-color: var(--head-ink);
+    font-weight: 600;
   }
 
   .pass__date {
@@ -589,6 +619,253 @@
   }
   .pass__data button:hover { border-color: var(--ink-soft); color: var(--ink); }
 
+  /* ============ 月视图（日历） ============ */
+  .cal { padding: 6px 0 14px; }
+
+  .cal__nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 16px;
+  }
+  .cal__nav button {
+    appearance: none;
+    border: 1px solid var(--paper-deep);
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .18s ease;
+  }
+  .cal__nav button:hover {
+    border-color: var(--head);
+    color: var(--ink);
+  }
+  .cal__title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .cal__grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+  .cal__dow {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .08em;
+    color: var(--ink-soft);
+    padding: 4px 0 2px;
+  }
+  .cal__cell {
+    position: relative;
+    min-height: 64px;
+    border: 1.5px solid var(--paper-deep);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease, transform .1s ease;
+    background: transparent;
+  }
+  .cal__cell:hover {
+    border-color: var(--ink-soft);
+    transform: translateY(-1px);
+  }
+  .cal__cell.is-today {
+    border-color: var(--head);
+    background: rgba(30, 44, 41, .06);
+  }
+  .cal__cell.is-selected {
+    border-color: var(--stamp);
+    box-shadow: 0 0 0 1.5px var(--stamp);
+  }
+  .cal__cell.is-empty {
+    cursor: default;
+    border: none;
+    background: transparent;
+  }
+  .cal__num {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .cal__badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 1.5px 7px;
+    border-radius: 999px;
+    background: rgba(184, 67, 47, .13);
+    color: var(--stamp);
+    line-height: 1.5;
+    font-weight: 500;
+  }
+  .cal__badge.is-clear {
+    background: rgba(30, 44, 41, .09);
+    color: var(--head);
+  }
+  .cal__hint {
+    margin: 16px 0 4px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .06em;
+    color: var(--ink-soft);
+  }
+
+  /* 日历 + 详情 分栏 */
+  .cal__wrap {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  .cal__detail {
+    border: 1.5px solid var(--paper-deep);
+    border-radius: 12px;
+    padding: 14px 14px 12px;
+    background: rgba(228, 225, 211, .35);
+    position: sticky;
+    top: 20px;
+  }
+  .cal__detail-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .cal__detail-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .cal__detail-list {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+  .cal__detail-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 4px;
+    border-bottom: 1px solid var(--paper-deep);
+    font-size: 14px;
+  }
+  .cal__detail-item:last-child { border-bottom: none; }
+  .cal__detail-check {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--ink-soft);
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    position: relative;
+    transition: background .2s ease, border-color .2s ease;
+  }
+  .cal__detail-check:hover { border-color: var(--ink); }
+  .cal__detail-check::after {
+    content: "✓";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    opacity: 0;
+    transition: opacity .15s ease;
+  }
+  .cal__detail-item.is-done .cal__detail-check {
+    background: var(--stamp);
+    border-color: var(--stamp);
+  }
+  .cal__detail-item.is-done .cal__detail-check::after { opacity: 1; }
+  .cal__detail-time {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-soft);
+    background: var(--paper-deep);
+    padding: 2px 6px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+  .cal__detail-text {
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
+    color: var(--ink);
+    transition: color .2s ease;
+  }
+  .cal__detail-item.is-done .cal__detail-text {
+    color: var(--ink-soft);
+    text-decoration: line-through;
+  }
+  .cal__detail-del {
+    flex: none;
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 1;
+    padding: 6px 3px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity .15s ease, color .15s ease;
+  }
+  .cal__detail-item:hover .cal__detail-del { opacity: 1; }
+  .cal__detail-del:hover { color: var(--stamp); }
+  .cal__detail-empty {
+    margin: 10px 0 6px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.7;
+  }
+  .cal__detail-edit {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    appearance: none;
+    border: 1.5px solid var(--paper-deep);
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 9px 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .18s ease;
+  }
+  .cal__detail-edit:hover {
+    border-color: var(--head);
+    color: var(--ink);
+    background: rgba(30, 44, 41, .05);
+  }
+
   /* 页脚 */
   .pass__foot {
     padding: 18px 52px 26px;
@@ -624,6 +901,9 @@
     .pass__progress-bar { width: 90px; }
     .task { padding: 14px 4px; }
     .task__text { font-size: 16px; }
+    .cal__wrap { grid-template-columns: 1fr; }
+    .cal__detail { position: static; }
+    .cal__detail-list { max-height: 260px; }
   }
 
   /* ============ 小屏：手机 ============ */
@@ -637,6 +917,7 @@
     .pass__head::after  { right: -10px; }
 
     .pass__kicker { font-size: 10.5px; letter-spacing: .18em; margin-bottom: 14px; }
+    .pass__viewswitch button { font-size: 10.5px; padding: 4px 10px; }
     .pass__date { font-size: 36px; margin-bottom: 16px; }
     .pass__date small { font-size: 12.5px; margin-top: 8px; }
 
@@ -670,6 +951,12 @@
     .remind__test { margin-left: 0; }
 
     .pass__data { margin: -6px 2px 14px; }
+
+    .cal__cell { min-height: 46px; gap: 2px; }
+    .cal__num { font-size: 13px; }
+    .cal__badge { font-size: 9px; padding: 1px 4px; }
+    .cal__title { font-size: 18px; }
+    .cal__grid { gap: 4px; }
 
     .pass__foot { padding: 12px 16px 18px; font-size: 10px; }
   }
@@ -754,10 +1041,13 @@
     <header class="pass__head">
       <div class="pass__kicker">
         <span>DAILY PASS</span>
-        <span id="ticketNo">NO. ——</span>
+        <span class="pass__viewswitch">
+          <button id="viewMonth" type="button">月视图</button>
+          <button id="viewDay" type="button" class="is-active">日视图</button>
+        </span>
       </div>
       <h1 class="pass__date" id="dateTitle">—</h1>
-      <div class="pass__meta">
+      <div class="pass__meta" id="headMeta">
         <div class="pass__progress">
           <span id="progressText">0 / 0 已完成</span>
           <span class="pass__progress-bar"><span class="pass__progress-fill" id="progressFill"></span></span>
@@ -772,35 +1062,62 @@
     </header>
 
     <section class="pass__body">
-      <ul class="tasks" id="taskList"></ul>
-      <p class="empty" id="emptyHint" hidden></p>
-      <form class="add" id="addForm">
-        <input id="newTask" type="text" placeholder="写下今天要完成的事…" autocomplete="off" aria-label="新计划" />
-        <label class="add__time">
-          <span>开始（选填）</span>
-          <input id="startTime" type="time" aria-label="开始时间" />
-        </label>
-        <label class="add__time">
-          <span>结束（到点提醒）</span>
-          <input id="endTime" type="time" aria-label="结束时间" />
-        </label>
-        <button class="add__btn" type="submit">添加</button>
-      </form>
+      <!-- 日视图 -->
+      <div id="dayView">
+        <ul class="tasks" id="taskList"></ul>
+        <p class="empty" id="emptyHint" hidden></p>
+        <form class="add" id="addForm">
+          <input id="newTask" type="text" placeholder="写下这一天要完成的事…" autocomplete="off" aria-label="新计划" />
+          <label class="add__time">
+            <span>开始（选填）</span>
+            <input id="startTime" type="time" aria-label="开始时间" />
+          </label>
+          <label class="add__time">
+            <span>结束（到点提醒）</span>
+            <input id="endTime" type="time" aria-label="结束时间" />
+          </label>
+          <button class="add__btn" type="submit">添加</button>
+        </form>
 
-      <div class="pass__remind">
-        <label class="remind">
-          <input type="checkbox" id="remindToggle" />
-          <span class="remind__track" aria-hidden="true"></span>
-          <span class="remind__text">电脑提醒</span>
-        </label>
-        <span class="remind__hint" id="remindHint">未完成时通知我</span>
-        <button class="remind__test" id="testNotify" type="button">测试提醒</button>
+        <div class="pass__remind">
+          <label class="remind">
+            <input type="checkbox" id="remindToggle" />
+            <span class="remind__track" aria-hidden="true"></span>
+            <span class="remind__text">电脑提醒</span>
+          </label>
+          <span class="remind__hint" id="remindHint">未完成时通知我</span>
+          <button class="remind__test" id="testNotify" type="button">测试提醒</button>
+        </div>
+
+        <div class="pass__data">
+          <button id="exportBtn" type="button">导出数据</button>
+          <button id="importBtn" type="button">导入数据</button>
+          <input type="file" id="importFile" accept=".json" hidden />
+        </div>
       </div>
 
-      <div class="pass__data">
-        <button id="exportBtn" type="button">导出数据</button>
-        <button id="importBtn" type="button">导入数据</button>
-        <input type="file" id="importFile" accept=".json" hidden />
+      <!-- 月视图（日历） -->
+      <div id="monthView" hidden>
+        <div class="cal">
+          <div class="cal__nav">
+            <button id="calPrev" type="button" aria-label="上个月">‹ 上月</button>
+            <span class="cal__title" id="calTitle">—</span>
+            <button id="calNext" type="button" aria-label="下个月">下月 ›</button>
+          </div>
+          <div class="cal__wrap">
+            <div class="cal__grid" id="calGrid"></div>
+            <div class="cal__detail" id="calDetail">
+              <div class="cal__detail-head">
+                <span id="calDetailHead">—</span>
+                <span class="cal__detail-count" id="calDetailCount"></span>
+              </div>
+              <ul class="cal__detail-list" id="calDetailList"></ul>
+              <p class="cal__detail-empty" id="calDetailEmpty">这一天还没有计划</p>
+              <button class="cal__detail-edit" id="calDetailEdit" type="button">去编辑这一天 ›</button>
+            </div>
+          </div>
+          <p class="cal__hint">点击日期查看当天计划 · 点任务圆点可直接标记完成</p>
+        </div>
       </div>
     </section>
 
@@ -840,6 +1157,7 @@
     var startEl = document.getElementById("startTime");
     var endEl = document.getElementById("endTime");
     var dateTitleEl = document.getElementById("dateTitle");
+    var headMetaEl = document.getElementById("headMeta");
     var ticketNoEl = document.getElementById("ticketNo");
     var progressTextEl = document.getElementById("progressText");
     var progressFillEl = document.getElementById("progressFill");
@@ -859,6 +1177,21 @@
     var exportBtn = document.getElementById("exportBtn");
     var importBtn = document.getElementById("importBtn");
     var importFile = document.getElementById("importFile");
+    /* 视图 */
+    var viewMonthBtn = document.getElementById("viewMonth");
+    var viewDayBtn = document.getElementById("viewDay");
+    var dayViewEl = document.getElementById("dayView");
+    var monthViewEl = document.getElementById("monthView");
+    var calPrev = document.getElementById("calPrev");
+    var calNext = document.getElementById("calNext");
+    var calTitle = document.getElementById("calTitle");
+    var calGrid = document.getElementById("calGrid");
+    var calDetail = document.getElementById("calDetail");
+    var calDetailHead = document.getElementById("calDetailHead");
+    var calDetailCount = document.getElementById("calDetailCount");
+    var calDetailList = document.getElementById("calDetailList");
+    var calDetailEmpty = document.getElementById("calDetailEmpty");
+    var calDetailEdit = document.getElementById("calDetailEdit");
 
     var current = new Date();
     var tasks = [];
@@ -869,6 +1202,10 @@
     var toastTimer = null;
     var audioCtx = null;
     var remindTimers = {}; /* 精确到点提醒的定时器 */
+    var view = "day";      /* "day" | "month" */
+    var calYear = current.getFullYear();
+    var calMonth = current.getMonth(); /* 0-11 */
+    var selectedKey = keyOf(current);
 
     function pad(n) { return String(n).padStart(2, "0"); }
     function keyOf(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
@@ -890,10 +1227,11 @@
       try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) { /* 忽略 */ }
     }
 
-    function loadKey(d) {
-      try { return JSON.parse(localStorage.getItem(STORE + keyOf(d))) || []; }
+    function loadKeyStr(key) {
+      try { return JSON.parse(localStorage.getItem(STORE + key)) || []; }
       catch (e) { return []; }
     }
+    function loadKey(d) { return loadKeyStr(keyOf(d)); }
     function saveKey(d, list) {
       try { localStorage.setItem(STORE + keyOf(d), JSON.stringify(list)); } catch (e) { /* 忽略 */ }
     }
@@ -923,6 +1261,193 @@
       el.style.animation = "";
     }
 
+    /* ---- 视图切换 ---- */
+    function showView() {
+      var isMonth = view === "month";
+      dayViewEl.hidden = isMonth;
+      monthViewEl.hidden = !isMonth;
+      viewMonthBtn.classList.toggle("is-active", isMonth);
+      viewDayBtn.classList.toggle("is-active", !isMonth);
+      if (isMonth) {
+        renderCalendar();
+        renderDetail(selectedKey);
+      }
+      renderHeader();
+    }
+
+    viewMonthBtn.addEventListener("click", function () { view = "month"; showView(); });
+    viewDayBtn.addEventListener("click", function () { view = "day"; showView(); });
+
+    /* 票据头部：日视图显示日期，月视图显示月份 */
+    function renderHeader() {
+      if (view === "month") {
+        dateTitleEl.innerHTML = calYear + "年" + (calMonth + 1) + "月";
+        headMetaEl.hidden = true;
+        ticketNoEl.textContent = "CAL. " + calYear + "-" + pad(calMonth + 1);
+        bgDateEl.textContent = calMonth + 1;
+      } else {
+        headMetaEl.hidden = false;
+        dateTitleEl.innerHTML = (current.getMonth() + 1) + "月" + current.getDate() + "日" +
+          "<small>星期" + WEEK[current.getDay()] + "</small>";
+        ticketNoEl.textContent = "NO. " + keyOf(current);
+        bgDateEl.textContent = current.getDate();
+      }
+      todayBtn.classList.toggle("is-current", isToday(current));
+    }
+
+    /* ---- 月视图日历 ---- */
+    function renderCalendar() {
+      var y = calYear, m = calMonth;
+      calTitle.textContent = y + "年" + (m + 1) + "月";
+      var first = new Date(y, m, 1);
+      var days = new Date(y, m + 1, 0).getDate();
+      var startDow = first.getDay();
+
+      calGrid.innerHTML = "";
+      WEEK.forEach(function (w) {
+        var d = document.createElement("div");
+        d.className = "cal__dow";
+        d.textContent = w;
+        calGrid.appendChild(d);
+      });
+
+      for (var i = 0; i < startDow; i++) {
+        var blank = document.createElement("div");
+        blank.className = "cal__cell is-empty";
+        calGrid.appendChild(blank);
+      }
+
+      for (var d = 1; d <= days; d++) {
+        var key = y + "-" + pad(m + 1) + "-" + pad(d);
+        var list = loadKeyStr(key);
+        var total = list.length;
+        var done = 0;
+        list.forEach(function (t) { if (t.done) done++; });
+
+        var cell = document.createElement("div");
+        cell.className = "cal__cell";
+        cell.dataset.key = key;
+        if (key === keyOf(new Date())) cell.classList.add("is-today");
+        if (key === selectedKey) cell.classList.add("is-selected");
+
+        var num = document.createElement("span");
+        num.className = "cal__num";
+        num.textContent = d;
+        cell.appendChild(num);
+
+        if (total > 0) {
+          var badge = document.createElement("span");
+          badge.className = "cal__badge" + (done === total ? " is-clear" : "");
+          badge.textContent = done + "/" + total;
+          cell.appendChild(badge);
+          cell.title = list.map(function (t) {
+            return (t.done ? "✓ " : "○ ") + t.text + (t.end ? "（" + t.end + "）" : "");
+          }).join("\n");
+        }
+
+        cell.addEventListener("click", function () { selectDay(this.dataset.key); });
+        calGrid.appendChild(cell);
+      }
+    }
+
+    /* 点击日历日期：高亮该天 + 在旁边显示当天计划详情（不离开月视图） */
+    function selectDay(key) {
+      selectedKey = key;
+      renderCalendar();
+      renderDetail(key);
+    }
+
+    /* 渲染选中日期的计划详情面板 */
+    function renderDetail(key) {
+      var parts = key.split("-");
+      var y = +parts[0], m = +parts[1] - 1, d = +parts[2];
+      var date = new Date(y, m, d);
+      var list = loadKeyStr(key);
+      var done = 0;
+      list.forEach(function (t) { if (t.done) done++; });
+
+      calDetailHead.textContent = (m + 1) + "月" + d + "日 · 星期" + WEEK[date.getDay()];
+      calDetailCount.textContent = list.length ? done + " / " + list.length + " 已完成" : "暂无计划";
+
+      var ul = calDetailList;
+      ul.innerHTML = "";
+      list.forEach(function (t) {
+        var li = document.createElement("li");
+        li.className = "cal__detail-item" + (t.done ? " is-done" : "");
+
+        var check = document.createElement("button");
+        check.className = "cal__detail-check";
+        check.type = "button";
+        check.setAttribute("aria-label", t.done ? "标记为未完成" : "标记为已完成");
+        check.addEventListener("click", function () {
+          t.done = !t.done;
+          saveKey(date, list);
+          renderDetail(key);
+          renderCalendar();
+        });
+        li.appendChild(check);
+
+        var tl = timeLabel(t);
+        if (tl) {
+          var tm = document.createElement("span");
+          tm.className = "cal__detail-time";
+          tm.textContent = tl;
+          li.appendChild(tm);
+        }
+
+        var tx = document.createElement("span");
+        tx.className = "cal__detail-text";
+        tx.textContent = t.text;
+        li.appendChild(tx);
+
+        var del = document.createElement("button");
+        del.className = "cal__detail-del";
+        del.type = "button";
+        del.textContent = "✕";
+        del.setAttribute("aria-label", "删除这条计划");
+        del.addEventListener("click", function () {
+          list.splice(list.indexOf(t), 1);
+          saveKey(date, list);
+          renderDetail(key);
+          renderCalendar();
+        });
+        li.appendChild(del);
+
+        ul.appendChild(li);
+      });
+
+      calDetailEmpty.hidden = list.length > 0;
+    }
+
+    calDetailEdit.addEventListener("click", function () {
+      goToDate(selectedKey);
+    });
+
+    /* 从日历跳转到某天 */
+    function goToDate(key) {
+      var parts = key.split("-");
+      current = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+      selectedKey = key;
+      tasks = load();
+      view = "day";
+      showView();
+      render();
+    }
+
+    calPrev.addEventListener("click", function () {
+      calMonth--;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      renderCalendar();
+      renderHeader();
+    });
+    calNext.addEventListener("click", function () {
+      calMonth++;
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+      renderHeader();
+    });
+
+    /* ---- 日视图渲染 ---- */
     function render() {
       /* 有时间的任务按开始时间排前，无时间的保持添加顺序在后 */
       var sorted = tasks.slice().sort(function (a, b) {
@@ -1008,32 +1533,8 @@
         ? "这张票还是空白的 —— 写下今天第一件要完成的事吧。"
         : "这一天还没有计划，写下点什么，或者切回今天。";
 
-      dateTitleEl.innerHTML = (current.getMonth() + 1) + "月" + current.getDate() + "日" +
-        "<small>星期" + WEEK[current.getDay()] + "</small>";
-      ticketNoEl.textContent = "NO. " + keyOf(current);
-      bgDateEl.textContent = current.getDate();
-      todayBtn.classList.toggle("is-current", isToday(current));
-
+      renderHeader();
       scheduleReminders(); /* 每次渲染后重新安排到点提醒 */
-    }
-
-    /* 精确到点调度：给每个未完成且设了结束时间的任务安排一个到点定时器。
-       浏览器对后台标签页的定时器会节流（最多延迟约 1 分钟），所以保留 15 秒轮询兜底。 */
-    function scheduleReminders() {
-      var now = new Date();
-      tasks.forEach(function (t) {
-        if (t.done || !t.end) return;
-        var parts = String(t.end).split(":");
-        if (parts.length !== 2) return;
-        var end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), +parts[0], +parts[1], 0, 0);
-        var ms = end.getTime() - now.getTime();
-        if (ms > 0 && ms < 24 * 3600 * 1000) {
-          if (remindTimers[t.id]) clearTimeout(remindTimers[t.id]);
-          remindTimers[t.id] = setTimeout(function () {
-            checkReminders();
-          }, ms + 300);
-        }
-      });
     }
 
     /* 每 15 秒轻量更新进行中/过期状态，不重建 DOM */
@@ -1053,6 +1554,25 @@
                    : st === "is-now" ? "正在这个时间段内" : "计划时间";
         }
       }
+    }
+
+    /* 精确到点调度：给每个未完成且设了结束时间的任务安排一个到点定时器。
+       浏览器对后台标签页的定时器会节流（最多延迟约 1 分钟），所以保留 15 秒轮询兜底。 */
+    function scheduleReminders() {
+      var now = new Date();
+      tasks.forEach(function (t) {
+        if (t.done || !t.end) return;
+        var parts = String(t.end).split(":");
+        if (parts.length !== 2) return;
+        var end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), +parts[0], +parts[1], 0, 0);
+        var ms = end.getTime() - now.getTime();
+        if (ms > 0 && ms < 24 * 3600 * 1000) {
+          if (remindTimers[t.id]) clearTimeout(remindTimers[t.id]);
+          remindTimers[t.id] = setTimeout(function () {
+            checkReminders();
+          }, ms + 300);
+        }
+      });
     }
 
     function toggleDone(id) {
@@ -1154,18 +1674,21 @@
 
     prevBtn.addEventListener("click", function () {
       current = new Date(current.getFullYear(), current.getMonth(), current.getDate() - 1);
+      selectedKey = keyOf(current);
       tasks = load(); render();
     });
     nextBtn.addEventListener("click", function () {
       current = new Date(current.getFullYear(), current.getMonth(), current.getDate() + 1);
+      selectedKey = keyOf(current);
       tasks = load(); render();
     });
     todayBtn.addEventListener("click", function () {
       current = new Date();
+      selectedKey = keyOf(current);
       tasks = load(); render();
     });
 
-    /* ============ 提醒（按具体计划的时间） ============ */
+    /* ============ 提醒（按具体计划的结束时间） ============ */
 
     function showToast(msg) {
       toastEl.textContent = msg;
@@ -1207,7 +1730,7 @@
       playBeep();
     }
 
-    /* 每 15 秒检查：按每条计划的时间精确提醒 */
+    /* 每 15 秒检查：按每条计划的结束时间精确提醒 */
     function checkReminders() {
       if (!settings.remind) return;
       var hm = nowHM();
@@ -1247,7 +1770,7 @@
       browserNotify("WZW-计划安排 · 测试", sample + " —— 这是一条测试提醒 ✔");
     });
 
-    /* ============ 数据导出 / 导入（用于迁移到 http://localhost） ============ */
+    /* ============ 数据导出 / 导入 ============ */
 
     exportBtn.addEventListener("click", function () {
       var out = { version: 1, exportedAt: new Date().toISOString(), data: {} };
